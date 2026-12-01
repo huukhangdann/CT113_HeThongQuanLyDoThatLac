@@ -40,12 +40,29 @@
             case 'oldest':
                 return sorted.reverse();
             case 'az':
-                return sorted.sort((left, right) => left.title.localeCompare(right.title, 'vi'));
+                return sorted.sort((left, right) => String(left.title || '').localeCompare(String(right.title || ''), 'vi'));
             case 'za':
-                return sorted.sort((left, right) => right.title.localeCompare(left.title, 'vi'));
+                return sorted.sort((left, right) => String(right.title || '').localeCompare(String(left.title || ''), 'vi'));
             default:
                 return sorted;
         }
+    };
+
+    const getActiveUserId = () => {
+        try {
+            if (localStorage.getItem('ctu_user_logged_in') === 'false') return '';
+        } catch {
+            // ignore storage errors
+        }
+        return typeof window.getCurrentUserId === 'function' ? window.getCurrentUserId() : '';
+    };
+
+    const isVisiblePublicPost = (item, currentUserId) => {
+        if (!item || typeof item !== 'object') return false;
+        const ownerId = String(item.ownerId || item.ND_id || item.ndId || '').trim();
+        if (currentUserId && ownerId && ownerId === currentUserId) return false;
+        if (item.statusId && !['TT_01', 'TT_02'].includes(item.statusId)) return false;
+        return true;
     };
 
     const renderPosts = () => {
@@ -58,7 +75,7 @@
             const detailUrl = `claim.html?id=${encodeURIComponent(item.id)}&from=index.html`;
 
             return `
-                <article class="group bg-stone-50 hover:bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-all duration-300 ease-out cursor-pointer flex flex-col" data-post-id="${escapeHtml(item.id)}">
+                <article class="group bg-stone-50 hover:bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-all duration-300 ease-out cursor-pointer flex flex-col" data-post-id="${escapeHtml(item.id)}" data-detail-url="${escapeHtml(detailUrl)}">
                     <a href="${detailUrl}" class="h-48 sm:h-52 md:h-60 bg-stone-200 overflow-hidden shrink-0 block">
                         ${imageMarkup}
                     </a>
@@ -91,17 +108,35 @@
         }
     };
 
+    grid.addEventListener('click', event => {
+        if (event.target.closest('a, button')) return;
+        const card = event.target.closest('article[data-detail-url]');
+        if (card) {
+            window.location.href = card.dataset.detailUrl;
+        }
+    });
+
     grid.replaceChildren();
     if (loadMoreButton) loadMoreButton.hidden = true;
     grid.innerHTML = '<p class="col-span-full py-8 text-center text-sm text-[#777771]">Đang tải bài đăng gần đây...</p>';
 
-    fetch(`${API_BASE}/api/found/search?sort=newest&page=1&pageSize=${PAGE_SIZE}`)
+    const currentUserId = getActiveUserId();
+    const params = new URLSearchParams({
+        sort: 'newest',
+        page: '1',
+        pageSize: String(PAGE_SIZE)
+    });
+    if (currentUserId) {
+        params.set('excludeNdId', currentUserId);
+    }
+
+    fetch(`${API_BASE}/api/found/search?${params.toString()}`)
         .then(async response => {
             const result = await response.json();
             if (!response.ok || !result.success || !Array.isArray(result.items)) {
                 throw new Error(result.message || 'Không thể tải bài đăng gần đây.');
             }
-            posts = result.items;
+            posts = result.items.filter(item => isVisiblePublicPost(item, currentUserId));
             visibleCount = Math.min(BATCH_SIZE, posts.length);
             if (sortSelect) sortSelect.addEventListener('change', renderPosts);
             if (loadMoreButton) {
@@ -118,6 +153,6 @@
         })
         .catch(error => {
             console.error('[Recent Posts] Không thể tải bài đăng:', error);
-            grid.innerHTML = `<p class="col-span-full py-8 text-center text-sm text-rose-600">${escapeHtml(error.message || 'Không thể tải bài đăng gần đây.')}</p>`;
+            grid.innerHTML = `<p class="col-span-full py-8 text-center text-sm" style="color: #e11d48;">${escapeHtml(error.message || 'Không thể tải bài đăng gần đây.')}</p>`;
         });
 })();

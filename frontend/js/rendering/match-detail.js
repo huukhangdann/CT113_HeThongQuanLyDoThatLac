@@ -22,11 +22,28 @@
 
     const getCurrentUserId = () => {
         try {
-            return JSON.parse(localStorage.getItem('currentUser') || '{}').ND_id || '';
+            if (localStorage.getItem('ctu_user_logged_in') === 'false') return '';
+        } catch {
+            // ignore storage errors
+        }
+        if (typeof window.getCurrentUserId === 'function') {
+            return window.getCurrentUserId();
+        }
+        try {
+            const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            return String(user?.ND_id || localStorage.getItem('ctu_user_id') || '').trim();
         } catch (error) {
             console.error('[Match Detail] Không thể đọc người dùng hiện tại:', error);
             return '';
         }
+    };
+
+    const isVisiblePublicFoundItem = (item, currentUserId) => {
+        if (!item || typeof item !== 'object') return false;
+        const ownerId = String(item.ownerId || item.ND_id || item.ndId || '').trim();
+        if (currentUserId && ownerId && ownerId === currentUserId) return false;
+        if (item.statusId && !['TT_01', 'TT_02'].includes(item.statusId)) return false;
+        return true;
     };
 
     const fullImageUrl = value => {
@@ -116,7 +133,7 @@
         return true;
     };
 
-    const renderMatchedItemsOnMap = (matches, foundItems) => {
+    const renderMatchedItemsOnMap = (matches, foundItems, currentUserId = '') => {
         clearResultItemRecords();
         let mappedMatchedItems = 0;
         let mappedFoundItems = 0;
@@ -125,12 +142,14 @@
         matches.forEach(match => {
             const item = match.foundItem;
             if (!item) return;
+            const ownerId = String(item.ownerId || item.ND_id || item.ndId || '').trim();
+            if (currentUserId && ownerId && ownerId === currentUserId) return;
             matchedIds.add(String(item.id));
             if (addItemToMap({ ...item, scorePercent: match.scorePercent }, true)) mappedMatchedItems += 1;
         });
 
         foundItems
-            .filter(item => !matchedIds.has(String(item.id)) && !['TT_04', 'TT_05'].includes(item.statusId))
+            .filter(item => !matchedIds.has(String(item.id)) && isVisiblePublicFoundItem(item, currentUserId))
             .forEach(item => {
                 if (addItemToMap(item, false)) mappedFoundItems += 1;
             });
@@ -151,13 +170,21 @@
         }
     };
 
-    const loadFoundItems = async () => {
+    const loadFoundItems = async (currentUserId = '') => {
         const foundItems = [];
         let page = 1;
         let totalPages = 1;
 
         while (page <= totalPages) {
-            const response = await fetch(`${API_BASE}/api/found/search?sort=newest&page=${page}&pageSize=50`);
+            const params = new URLSearchParams({
+                sort: 'newest',
+                page: String(page),
+                pageSize: '50'
+            });
+            if (currentUserId) {
+                params.set('excludeNdId', currentUserId);
+            }
+            const response = await fetch(`${API_BASE}/api/found/search?${params.toString()}`);
             const result = await response.json();
             if (!response.ok || !result.success || !Array.isArray(result.items)) {
                 throw new Error(result.message || 'Không thể tải các bài đăng nhặt khác.');
@@ -219,12 +246,12 @@
             let foundItems = [];
             let foundItemsError = false;
             try {
-                foundItems = await loadFoundItems();
+                foundItems = await loadFoundItems(ndId);
             } catch (error) {
                 foundItemsError = true;
                 console.error('[Match Detail] Không thể tải các bài đăng nhặt ở vị trí khác:', error);
             }
-            renderMatchedItemsOnMap(lostItem.matchedItems || [], foundItems);
+            renderMatchedItemsOnMap(lostItem.matchedItems || [], foundItems, ndId);
             if (foundItemsError && mapContainer) {
                 mapContainer.insertAdjacentHTML('afterbegin', '<p role="alert" class="px-4 py-3 text-center text-xs text-rose-600 bg-rose-50">Không thể tải các bài đăng nhặt ở vị trí khác; hiện chỉ có thể xem kết quả ghép nối.</p>');
             }

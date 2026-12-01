@@ -2,6 +2,7 @@
 const express = require('express');
 const app = express();
 const cors = require('cors');
+const multer = require('multer');
 const path = require('path');
 
 require('dotenv').config();
@@ -52,6 +53,44 @@ app.use('/api/verification-requests', verificationRequestRoute);
 
 const adminRoute = require('./src/routes/adminRoute');
 app.use('/api/admin', adminRoute);
+
+// Global JSON error handler (handles malformed JSON, Multer upload errors, CORS rejections, and unhandled errors)
+app.use((err, req, res, next) => {
+    if (!err) return next();
+    if (res.headersSent) return next(err);
+
+    if (err instanceof multer.MulterError) {
+        let message = 'Lỗi tải lên tệp hình ảnh.';
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            message = 'Kích thước tệp ảnh vượt quá giới hạn tối đa 5MB.';
+        } else if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+            message = 'Số lượng hoặc tên trường tệp ảnh tải lên không hợp lệ.';
+        }
+        return res.status(400).json({ success: false, message });
+    }
+
+    if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400 && 'body' in err)) {
+        return res.status(400).json({ success: false, message: 'Dữ liệu JSON gửi lên không đúng định dạng.' });
+    }
+
+    if (err.message && (err.message.includes('CORS') || err.message.startsWith('Cấm cửa!'))) {
+        return res.status(403).json({ success: false, message: err.message });
+    }
+
+    const statusCode = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
+        ? err.statusCode
+        : 500;
+    if (statusCode >= 500) {
+        console.error('[Global Error Handler]:', err);
+    }
+
+    return res.status(statusCode).json({
+        success: false,
+        message: statusCode >= 500
+            ? 'Đã xảy ra lỗi hệ thống trên máy chủ.'
+            : (err.message || 'Yêu cầu không hợp lệ.')
+    });
+});
 
 
 

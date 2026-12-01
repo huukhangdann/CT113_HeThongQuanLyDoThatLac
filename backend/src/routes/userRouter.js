@@ -5,5 +5,6 @@ const { validateLoginInput } = require('../middlewares/authValidation');
 
 // Luồng đi: Request ➔ Middleware (Gác cổng check dữ liệu) ➔ Controller (Xử lý logic)
 router.post('/login', validateLoginInput, authController.loginUser);
+router.get('/profile', authController.getUserProfile);
 
 module.exports = router;

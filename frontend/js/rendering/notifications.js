@@ -13,6 +13,9 @@ const API_BASE = 'http://localhost:3000';
 /* ─────────────────────────── Helpers ─────────────────────────── */
 
 function notif_getCurrentUserId() {
+    if (typeof window.getCurrentUserId === 'function') {
+        return window.getCurrentUserId() || null;
+    }
     try {
         const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
         return user.ND_id || user.mssv || null;
@@ -126,9 +129,23 @@ function renderLostItemCard(item) {
     </article>`;
 }
 
-function notif_confirmDeleteLostItem(bmId, btn) {
-    if (!confirm('Bạn có chắc muốn xóa thông báo báo mất này không?')) return;
-    const card = btn.closest('article');
+async function notif_confirmDeleteLostItem(bmId, btn) {
+    if (typeof window.showConfirmModal !== 'function') {
+        if (typeof showToast === 'function') {
+            showToast('Không thể mở hộp thoại xác nhận xóa.', 'warning');
+        }
+        return;
+    }
+    const confirmed = await window.showConfirmModal({
+        title: 'Xác nhận xóa',
+        message: 'Bạn có chắc muốn xóa thông báo báo mất này khỏi danh sách không?',
+        type: 'warning',
+        confirmText: 'Xóa',
+        cancelText: 'Hủy'
+    });
+    if (!confirmed) return;
+
+    const card = btn && btn.closest ? btn.closest('article') : null;
     if (card) {
         card.style.transition = 'opacity 0.3s, transform 0.3s';
         card.style.opacity = '0';
@@ -192,13 +209,58 @@ async function loadLostItemMatches(ndId) {
 function renderInProgressCard(item) {
     const imgUrl = notif_getFullImageUrl(item.imageUrl);
     const imgHtml = imgUrl
-        ? `<img class="w-full h-full object-cover" alt="${notif_escapeHtml(item.title)}" src="${imgUrl}" onerror="this.style.display='none'" />`
+        ? `<img class="w-full h-full object-cover" alt="${notif_escapeHtml(item.title)}" src="${notif_escapeHtml(imgUrl)}" onerror="this.style.display='none'" />`
         : `<div class="w-full h-full flex items-center justify-center"><span class="material-symbols-outlined text-4xl text-stone-400">image_not_supported</span></div>`;
 
-    const cardId = `inprog-${notif_escapeHtml(item.id || item.bnId || Date.now())}`;
+    const rawId = String(item.bnId || item.id || Date.now());
+    const cardId = `inprog-${notif_escapeHtml(rawId)}`;
     const title = notif_escapeHtml(item.title || 'Món đồ đang xác minh');
-    const bnId = notif_escapeHtml(item.id || item.bnId || '');
+    const bnId = notif_escapeHtml(rawId);
     const imgSafe = notif_escapeHtml(imgUrl || '');
+
+    const myConfirmed = Boolean(item.myConfirmed ?? item.requesterConfirmed);
+    const partnerConfirmed = Boolean(item.partnerConfirmed ?? item.ownerConfirmed);
+    const finder = item.finder || {};
+    const finderName = finder.name || 'Người nhặt được đồ';
+    const finderContact = finder.phone || finder.email || '';
+    const finderContactText = finderContact
+        ? (finderContact.includes('@') ? ` • Email: ${finderContact}` : ` • SĐT: ${finderContact}`)
+        : '';
+
+    const partnerStatusPill = (!myConfirmed && partnerConfirmed)
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+             <span class="material-symbols-outlined text-[13px]">check_circle</span>
+             Đối phương đã xác nhận
+           </span>`
+        : (myConfirmed && !partnerConfirmed)
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                 <span class="material-symbols-outlined text-[13px]">hourglass_top</span>
+                 Bạn đã xác nhận
+               </span>`
+            : '';
+
+    const statusDescription = myConfirmed && !partnerConfirmed
+        ? 'Bạn đã xác nhận đã nhận lại đồ. Đang chờ người nhặt xác nhận hoàn tất.'
+        : (!myConfirmed && partnerConfirmed)
+            ? 'Người nhặt đã xác nhận trao trả. Vui lòng bấm Xác nhận nếu bạn đã nhận lại đồ.'
+            : 'Đang trong giai đoạn xác minh và chuẩn bị trao trả';
+
+    const confirmButtonMarkup = (myConfirmed && !partnerConfirmed)
+        ? `<button type="button" disabled
+            class="flex-1 px-4 py-2.5 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400 text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed">
+            <span class="material-symbols-outlined text-[16px]">hourglass_top</span>
+            <span>Đã xác nhận • Chờ đối phương</span>
+          </button>`
+        : `<button type="button"
+            data-action="confirm-handover"
+            data-card-id="${cardId}"
+            data-title="${title}"
+            data-photo="${imgSafe}"
+            data-bn-id="${bnId}"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">verified</span>
+            <span>Xác nhận</span>
+          </button>`;
 
     return `
     <article id="${cardId}"
@@ -212,15 +274,23 @@ function renderInProgressCard(item) {
           <div class="w-12 h-12 rounded-full border-2 border-white dark:border-stone-800 bg-[#f6f3f2] dark:bg-stone-800 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-[#1f3227] dark:text-emerald-400 relative">
             <span class="material-symbols-outlined text-xl">handshake</span>
           </div>
-          <div class="mt-3 space-y-1">
+          <div class="mt-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                  Đang xác minh
+                </span>
+                ${partnerStatusPill}
+              </div>
+              ${item.postedAt ? `<span class="text-[11px] text-[#777771]">${notif_escapeHtml(notif_formatTimeAgo(item.postedAt))}</span>` : ''}
+            </div>
             <h3 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">${title}</h3>
-            <p class="mt-1 text-xs text-[#777771] dark:text-stone-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[15px] text-[#777771]">schedule</span>
-              <span>Đang trong giai đoạn xác minh và chuẩn bị trao trả</span>
+            <p class="text-xs text-[#797675] dark:text-stone-400">
+              <strong class="text-[#1b1c1c] dark:text-stone-200">Người nhặt:</strong> ${notif_escapeHtml(finderName)}${notif_escapeHtml(finderContactText)}
             </p>
-            <p class="mt-0.5 text-xs text-amber-600 font-medium flex items-center gap-1">
-              <span class="material-symbols-outlined text-[13px]">pending</span>
-              Đang xác minh
+            <p class="mt-1 text-xs text-[#777771] dark:text-stone-400 flex items-start gap-1.5">
+              <span class="material-symbols-outlined text-[15px] text-[#777771] shrink-0 mt-0.5">schedule</span>
+              <span>${statusDescription}${item.locationText ? ` (${notif_escapeHtml(item.locationText)})` : ''}</span>
             </p>
           </div>
         </div>
@@ -229,64 +299,76 @@ function renderInProgressCard(item) {
         <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
         <div class="p-4 flex items-center justify-between gap-2.5">
           <button type="button"
-            onclick="notif_openCancelHandover('${cardId}', '${title}', '${bnId}')"
+            data-action="cancel-handover"
+            data-card-id="${cardId}"
+            data-title="${title}"
+            data-bn-id="${bnId}"
             class="px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-[#4a4746] dark:text-stone-300 transition-colors flex items-center gap-1 cursor-pointer">
             <span class="material-symbols-outlined text-[16px]">close</span>
             <span>Hủy</span>
           </button>
-          <button type="button"
-            onclick="notif_confirmHandoverSuccess('${cardId}', '${title}', '${imgSafe}', '${bnId}')"
-            class="flex-1 px-4 py-2.5 rounded-xl bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            <span class="material-symbols-outlined text-[16px]">verified</span>
-            <span>Xác nhận</span>
-          </button>
+          ${confirmButtonMarkup}
         </div>
       </div>
     </article>`;
 }
 
-async function loadInProgressItems(ndId) {
+async function notif_fetchOverviewData(ndId) {
+    const url = `${API_BASE}/api/verification-requests/overview?ndId=${encodeURIComponent(ndId)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (!json.success || !json.data) {
+        throw new Error(json.message || 'Phản hồi dữ liệu tổng quan không hợp lệ.');
+    }
+    return json.data || {};
+}
+
+async function loadInProgressItems(ndId, prefetchedData = null) {
     const container = document.getElementById('in-progress-container');
     if (!container) return;
+
+    if (container.dataset.actionsBound !== 'true') {
+        container.dataset.actionsBound = 'true';
+        container.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const cardId = btn.dataset.cardId || '';
+            const title = btn.dataset.title || '';
+            const bnId = btn.dataset.bnId || '';
+            if (action === 'cancel-handover') {
+                notif_openCancelHandover(cardId, title, bnId);
+            } else if (action === 'confirm-handover') {
+                notif_confirmHandoverSuccess(cardId, title, btn.dataset.photo || '', bnId, btn);
+            }
+        });
+    }
+
     container.replaceChildren();
 
     if (!ndId) {
-        container.innerHTML = '<div class="col-span-full p-6 text-center text-xs text-[#777771]">Vui lòng đăng nhập để xem thông tin.</div>';
+        container.innerHTML = '<div class="col-span-full p-6 text-center text-xs text-[#777771] bg-white dark:bg-[#18191c] rounded-xl border border-stone-200 dark:border-stone-800">Vui lòng đăng nhập để xem thông tin.</div>';
         return;
     }
 
     try {
-        const url = `${API_BASE}/api/verification-requests/overview?ndId=${encodeURIComponent(ndId)}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json.success || !json.data) {
-            throw new Error(json.message || 'Phản hồi trạng thái xử lý không hợp lệ.');
-        }
-        const data = json.data || {};
-
-        // Lấy các bài đăng báo nhặt đang ở trạng thái TT_03 (Đang xác minh)
-        // Từ overview, lấy phần verifying (mảng các foundItem với requests)
-        const verifyingItems = Array.isArray(data.verifying) ? data.verifying : [];
+        const data = prefetchedData || await notif_fetchOverviewData(ndId);
+        const verifyingItems = Array.isArray(data.requesterInProgressItems) ? data.requesterInProgressItems : [];
 
         if (verifyingItems.length === 0) {
             container.innerHTML = `
-              <div class="col-span-3 p-6 text-center text-xs text-[#777771] bg-white rounded-xl border border-stone-200">
+              <div class="col-span-1 md:col-span-2 lg:col-span-3 p-6 text-center text-xs text-[#777771] bg-white dark:bg-[#18191c] rounded-xl border border-stone-200 dark:border-stone-800">
                 Hiện không có món đồ nào đang trong quá trình trao trả.
               </div>`;
             return;
         }
 
-        container.innerHTML = verifyingItems.map(item => renderInProgressCard({
-            id: item.id || item.bnId,
-            title: item.title,
-            imageUrl: item.imageUrl || '',
-            bnId: item.id || item.bnId
-        })).join('');
+        container.innerHTML = verifyingItems.map(item => renderInProgressCard(item)).join('');
     } catch (err) {
         console.error('[notifications.js] loadInProgressItems error:', err);
         container.innerHTML = `
-          <div class="col-span-3 p-6 text-center text-xs text-rose-600 bg-rose-50 rounded-xl border border-rose-200">
+          <div class="col-span-1 md:col-span-2 lg:col-span-3 p-6 text-center text-xs text-rose-600 bg-rose-50 rounded-xl border border-rose-200">
             Không thể tải dữ liệu. Hãy kiểm tra kết nối hoặc thử lại sau.
           </div>`;
     }
@@ -297,39 +379,39 @@ async function loadInProgressItems(ndId) {
 function renderCompletedCard(item, uniqueKey) {
     const imgUrl = notif_getFullImageUrl(item.imageUrl);
     const imgHtml = imgUrl
-        ? `<img class="w-full h-full object-cover" alt="${notif_escapeHtml(item.title)}" src="${imgUrl}" onerror="this.style.display='none'" />`
+        ? `<img class="w-full h-full object-cover" alt="${notif_escapeHtml(item.title)}" src="${notif_escapeHtml(imgUrl)}" onerror="this.style.display='none'" />`
         : `<div class="w-full h-full flex items-center justify-center"><span class="material-symbols-outlined text-4xl text-stone-400">image_not_supported</span></div>`;
 
     const uid = `notif-done-${uniqueKey}`;
+    const bnId = String(item.bnId || item.id || '');
+    const bnIdAttr = notif_escapeHtml(bnId);
     const title = notif_escapeHtml(item.title || 'Món đồ đã nhận lại');
-    const storage = notif_escapeHtml(item.storage || '');
+    const locationText = notif_escapeHtml(item.locationText || item.storage || '');
     const timeText = item.completedAt ? notif_formatTimeAgo(item.completedAt) : (item.postedAt ? notif_formatTimeAgo(item.postedAt) : '');
+    const existingThankYou = typeof item.thankYouMessage === 'string' ? item.thankYouMessage.trim() : '';
+    const canSendThankYou = Boolean(bnId && item.canSendThankYou !== false);
 
-    return `
-    <article
-      class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default completed-item-card">
-      <div>
-        <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
-          ${imgHtml}
-          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-        </div>
-        <div class="px-5 pb-4">
-          <div class="w-12 h-12 rounded-full border-2 border-white bg-emerald-50 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 relative">
-            <span class="material-symbols-outlined text-xl">verified</span>
+    let thankSectionMarkup = '';
+    if (existingThankYou) {
+        const thankTimeText = item.thankYouAt ? notif_formatTimeAgo(item.thankYouAt) : 'Đã gửi';
+        thankSectionMarkup = `
+      <div id="thank-section-${uid}" data-bn-id="${bnIdAttr}"
+        class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40"
+        onclick="event.stopPropagation()">
+        <div class="py-2.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1 text-xs text-emerald-800 dark:text-emerald-300">
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5 font-medium">
+              <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+              <span>Đã gửi lời cảm ơn ấm áp đến bạn nhặt được đồ! ❤️</span>
+            </span>
+            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono shrink-0">${notif_escapeHtml(thankTimeText)}</span>
           </div>
-          <div class="mt-3">
-            <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">${title}</h2>
-            <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-sm">verified</span>
-              Đã nhận lại${storage ? ` tại ${storage}` : ' thành công'}
-            </p>
-            ${timeText ? `<p class="mt-1 text-xs text-[#777771]">Hoàn tất ${timeText}</p>` : ''}
-          </div>
+          <p class="text-[11px] italic text-stone-700 dark:text-stone-300 pl-6">"${notif_escapeHtml(existingThankYou)}"</p>
         </div>
-      </div>
-
-      <!-- Khối Giao diện Gửi Lời Cảm Ơn -->
-      <div id="thank-section-${uid}"
+      </div>`;
+    } else if (canSendThankYou) {
+        thankSectionMarkup = `
+      <div id="thank-section-${uid}" data-bn-id="${bnIdAttr}"
         class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40"
         onclick="event.stopPropagation()">
         <div class="flex items-center justify-between mb-2">
@@ -349,7 +431,7 @@ function renderCompletedCard(item, uniqueKey) {
             <option value="Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn nhiều lắm!">Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn!</option>
           </select>
           <div class="flex items-center gap-1.5">
-            <input type="text" id="thank-input-${uid}"
+            <input type="text" id="thank-input-${uid}" data-bn-id="${bnIdAttr}"
               placeholder="Hoặc tự nhập lời cảm ơn tại đây..."
               class="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]"
               onkeydown="if(event.key==='Enter') sendThankYou('thank-input-${uid}', 'thank-section-${uid}')" />
@@ -361,7 +443,42 @@ function renderCompletedCard(item, uniqueKey) {
             </button>
           </div>
         </div>
+      </div>`;
+    } else {
+        thankSectionMarkup = `
+      <div id="thank-section-${uid}"
+        class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40">
+        <p class="text-xs text-[#777771] dark:text-stone-400 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px] text-emerald-600">task_alt</span>
+          <span>Tin báo mất đã được đánh dấu tìm thấy trên hệ thống.</span>
+        </p>
+      </div>`;
+    }
+
+    return `
+    <article
+      class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default completed-item-card">
+      <div>
+        <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
+          ${imgHtml}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        </div>
+        <div class="px-5 pb-4">
+          <div class="w-12 h-12 rounded-full border-2 border-white bg-emerald-50 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 relative">
+            <span class="material-symbols-outlined text-xl">verified</span>
+          </div>
+          <div class="mt-3">
+            <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">${title}</h2>
+            <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">verified</span>
+              Đã nhận lại${locationText ? ` tại ${locationText}` : ' từ bạn nhặt được'}
+            </p>
+            ${timeText ? `<p class="mt-1 text-xs text-[#777771]">Hoàn tất ${timeText}</p>` : ''}
+          </div>
+        </div>
       </div>
+
+      ${thankSectionMarkup}
 
       <div>
         <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
@@ -372,33 +489,26 @@ function renderCompletedCard(item, uniqueKey) {
     </article>`;
 }
 
-async function loadCompletedItems(ndId) {
+async function loadCompletedItems(ndId, prefetchedData = null) {
     const container = document.getElementById('completed-items-container');
     if (!container) return;
     container.replaceChildren();
 
     if (!ndId) {
-        container.innerHTML = '<div class="col-span-full p-6 text-center text-xs text-[#777771]">Vui lòng đăng nhập để xem thông tin.</div>';
+        container.innerHTML = '<div class="col-span-full p-6 text-center text-xs text-[#777771] bg-white dark:bg-[#18191c] rounded-xl border border-stone-200 dark:border-stone-800">Vui lòng đăng nhập để xem thông tin.</div>';
         return;
     }
 
     try {
-        const url = `${API_BASE}/api/verification-requests/overview?ndId=${encodeURIComponent(ndId)}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json.success || !json.data) {
-            throw new Error(json.message || 'Phản hồi trạng thái trao trả không hợp lệ.');
-        }
-        const data = json.data || {};
-
-        // Lấy các bài đăng báo nhặt ở trạng thái TT_04 (Đã trao trả)
-        const completedItems = Array.isArray(data.returned) ? data.returned : [];
+        const data = prefetchedData || await notif_fetchOverviewData(ndId);
+        const completedItems = Array.isArray(data.recoveredLostItems)
+            ? data.recoveredLostItems
+            : (Array.isArray(data.requesterCompletedItems) ? data.requesterCompletedItems : []);
 
         if (completedItems.length === 0) {
             container.innerHTML = `
-              <div class="col-span-full p-6 text-center text-xs text-[#777771] bg-white rounded-xl border border-stone-200">
-                Chưa có món đồ nào được xác nhận trao trả.
+              <div class="col-span-full p-6 text-center text-xs text-[#777771] bg-white dark:bg-[#18191c] rounded-xl border border-stone-200 dark:border-stone-800">
+                Chưa có món đồ nào được xác nhận đã nhận lại.
               </div>`;
             return;
         }
@@ -406,13 +516,7 @@ async function loadCompletedItems(ndId) {
         const fragment = document.createDocumentFragment();
         completedItems.forEach((item, idx) => {
             const div = document.createElement('div');
-            div.innerHTML = renderCompletedCard({
-                id: item.id || item.bnId,
-                title: item.title,
-                imageUrl: item.imageUrl || '',
-                storage: item.storage || '',
-                completedAt: item.completedAt || item.postedAt
-            }, `api-${idx}-${item.id || idx}`);
+            div.innerHTML = renderCompletedCard(item, `api-${idx}-${item.bnId || item.id || idx}`);
             if (div.firstElementChild) fragment.appendChild(div.firstElementChild);
         });
         container.replaceChildren(fragment);
@@ -429,34 +533,76 @@ async function loadCompletedItems(ndId) {
 
 // Các hàm này gọi lại modal có sẵn trong notifications.html
 function notif_openCancelHandover(cardId, itemTitle, bnId) {
-    // Lưu bnId vào modal để gọi API sau
     const modal = document.getElementById('modal-cancel-handover');
     if (modal) {
-        modal.dataset.bnId = bnId;
-        modal.dataset.cardId = cardId;
+        modal.dataset.bnId = bnId || '';
+        modal.dataset.cardId = cardId || '';
     }
     if (typeof openCancelHandoverModal === 'function') {
-        openCancelHandoverModal(cardId, itemTitle);
+        openCancelHandoverModal(cardId, itemTitle, bnId);
     }
 }
 window.notif_openCancelHandover = notif_openCancelHandover;
 
-async function notif_confirmHandoverSuccess(cardId, itemTitle, photoUrl, bnId) {
-    // Gọi API confirm-handover
-    if (bnId) {
-        try {
-            await fetch(`${API_BASE}/api/verification-requests/confirm-handover`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ bnId })
+async function notif_confirmHandoverSuccess(cardId, itemTitle, photoUrl, bnId, triggerBtn) {
+    const ndId = notif_getCurrentUserId();
+    if (!ndId || !bnId) {
+        if (typeof window.showAlertModal === 'function') {
+            await window.showAlertModal({
+                title: 'Thiếu thông tin',
+                message: 'Vui lòng đăng nhập để xác nhận đã nhận lại món đồ.',
+                type: 'warning'
             });
-        } catch (err) {
-            console.warn('[notifications.js] confirm-handover API error:', err);
         }
+        return;
     }
-    // Gọi hàm UI gốc từ HTML
-    if (typeof confirmHandoverSuccess === 'function') {
-        confirmHandoverSuccess(cardId, itemTitle, photoUrl);
+
+    if (triggerBtn) triggerBtn.disabled = true;
+
+    try {
+        const res = await fetch(`${API_BASE}/api/verification-requests/confirm-handover`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bnId, ndId })
+        });
+        const result = await res.json().catch(() => ({}));
+
+        if (!res.ok || !result.success) {
+            if (typeof window.showAlertModal === 'function') {
+                await window.showAlertModal({
+                    title: 'Không thể xác nhận',
+                    message: result.message || 'Không thể xác nhận trao trả.',
+                    type: 'error'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast(result.message || 'Không thể xác nhận trao trả.', 'error');
+            }
+            if (triggerBtn) triggerBtn.disabled = false;
+            return;
+        }
+
+        const isCompleted = Boolean(result.data && result.data.completed);
+        if (typeof showToast === 'function') {
+            if (isCompleted) {
+                showToast('Xác nhận thành công! Hai bên đã hoàn tất trao trả trên hệ thống.', 'success');
+            } else {
+                showToast(result.message || 'Đã ghi nhận xác nhận của bạn! Đang chờ người nhặt xác nhận hoàn tất.', 'success');
+            }
+        }
+
+        await initNotificationsPage();
+    } catch (err) {
+        console.error('[notifications.js] confirm-handover API error:', err);
+        if (typeof window.showAlertModal === 'function') {
+            await window.showAlertModal({
+                title: 'Lỗi mạng',
+                message: 'Không thể kết nối đến máy chủ để xác nhận trao trả.',
+                type: 'error'
+            });
+        } else if (typeof showToast === 'function') {
+            showToast('Không thể kết nối đến máy chủ.', 'error');
+        }
+        if (triggerBtn) triggerBtn.disabled = false;
     }
 }
 window.notif_confirmHandoverSuccess = notif_confirmHandoverSuccess;
@@ -467,14 +613,31 @@ async function initNotificationsPage() {
     if (!window.location.pathname.includes('notifications.html')) return;
 
     const ndId = notif_getCurrentUserId();
+    const overviewPromise = ndId
+        ? notif_fetchOverviewData(ndId).catch(err => ({ __error: err }))
+        : Promise.resolve(null);
 
-    // Load tất cả 3 sections song song
-    await Promise.all([
+    const [, overviewResult] = await Promise.all([
         loadLostItemMatches(ndId),
-        loadInProgressItems(ndId),
-        loadCompletedItems(ndId)
+        overviewPromise
+    ]);
+
+    if (overviewResult && overviewResult.__error) {
+        console.error('[notifications.js] overview fetch error:', overviewResult.__error);
+        const errHtml = '<div class="col-span-full p-6 text-center text-xs text-rose-600 bg-rose-50 rounded-xl border border-rose-200">Không thể tải dữ liệu. Hãy kiểm tra kết nối hoặc thử lại sau.</div>';
+        const inprog = document.getElementById('in-progress-container');
+        const completed = document.getElementById('completed-items-container');
+        if (inprog) inprog.innerHTML = errHtml;
+        if (completed) completed.innerHTML = errHtml;
+        return;
+    }
+
+    await Promise.all([
+        loadInProgressItems(ndId, overviewResult),
+        loadCompletedItems(ndId, overviewResult)
     ]);
 }
+window.initNotificationsPage = initNotificationsPage;
 
 document.addEventListener('DOMContentLoaded', () => {
     initNotificationsPage();

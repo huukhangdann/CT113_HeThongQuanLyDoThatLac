@@ -1,8 +1,18 @@
 const adminService = require('../services/adminService');
-const handleError = (res, error) => res.status(error.statusCode || 500).json({
-    success: false,
-    message: error.message || 'Đã xảy ra lỗi khi xử lý thao tác quản trị.'
-});
+const handleError = (res, error) => {
+    const statusCode = Number.isInteger(error?.statusCode) && error.statusCode >= 400 && error.statusCode < 600
+        ? error.statusCode
+        : 500;
+    if (statusCode >= 500) {
+        console.error('[Admin Controller Error]:', error);
+    }
+    return res.status(statusCode).json({
+        success: false,
+        message: statusCode >= 500
+            ? 'Đã xảy ra lỗi hệ thống khi xử lý thao tác quản trị.'
+            : (error.message || 'Đã xảy ra lỗi khi xử lý thao tác quản trị.')
+    });
+};
 
 exports.listPosts = (req, res) => {
     try {

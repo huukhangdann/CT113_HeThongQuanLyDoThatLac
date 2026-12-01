@@ -95,7 +95,7 @@
     <!-- VIEW 1: SEARCH FILTER FORM -->
     <section aria-label="Bộ lọc tìm kiếm"
       class="bg-white rounded-xl border border-[#e7e1df] shadow-sm p-4 md:p-6 space-y-4">
-      <form id="search-form" onsubmit="handleSearch(event)" class="space-y-4">
+      <form id="search-form" novalidate onsubmit="handleSearch(event)" class="space-y-4">
         <!-- Primary Search Bar -->
         <div class="relative flex items-center">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#727873]">
@@ -290,6 +290,7 @@
                 <input id="filter-date-to" type="date"
                   class="mt-1 w-full px-2.5 py-2 bg-[#fcf9f8] text-xs text-[#1b1c1b] rounded-lg border border-[#e7e1df] focus:border-[#35483d] outline-none" />
               </label>
+              <p id="date-range-error" class="ctu-static-field-error hidden col-span-2 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
             </div>
           </div>
 
@@ -982,6 +983,12 @@
       window.resetAllFilters = function () {
         const form = document.getElementById("search-form");
         if (form) form.reset();
+        window.clearFormErrors?.(form);
+        const dateErr = document.getElementById("date-range-error");
+        if (dateErr) {
+          dateErr.textContent = "";
+          dateErr.classList.add("hidden");
+        }
         const sortSelect = document.getElementById("sort-results");
         if (sortSelect) sortSelect.value = "newest";
         document.getElementById("filter-date-from")?.removeAttribute("max");

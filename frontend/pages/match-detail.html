@@ -219,11 +219,19 @@
     }
 
     // Hàm xử lý nút "Đồ của tôi"
-    function handleClaimItem(itemName, buttonEl) {
-      const confirmed = confirm(
+    async function handleClaimItem(itemName, buttonEl) {
+      const promptMessage =
         `Bạn muốn gửi yêu cầu xác minh nhận lại món đồ:\n"${itemName}"?\n\n` +
-        `Hệ thống sẽ chuyển tiếp câu hỏi xác minh đến bạn để xác nhận quyền sở hữu.`
-      );
+        `Hệ thống sẽ chuyển tiếp câu hỏi xác minh đến bạn để xác nhận quyền sở hữu.`;
+      const confirmed = typeof window.showConfirmModal === 'function'
+        ? await window.showConfirmModal({
+            title: 'Xác nhận nhận lại đồ',
+            message: promptMessage,
+            type: 'info',
+            confirmText: 'Gửi yêu cầu',
+            cancelText: 'Hủy'
+          })
+        : false;
 
       if (!confirmed) return;
 

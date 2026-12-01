@@ -23,7 +23,7 @@ router.get(
     verificationRequestController.getRequestsByFoundItemController
 );
 
-// 3. Lấy tổng hợp yêu cầu và danh sách bài theo 4 phân đoạn (Người nhặt xem thông báo)
+// 3. Lấy tổng hợp yêu cầu và danh sách bài theo 4 phân đoạn (Người nhặt & người nhận)
 router.get(
     '/overview',
     verificationRequestController.getOwnerRequestsOverviewController
@@ -41,7 +41,7 @@ router.post(
     verificationRequestController.acceptVerificationRequestController
 );
 
-// 5. Xác nhận hoàn tất trao trả ngoài đời thực -> Chuyển sang "Đã trao trả" (TT_04)
+// 5. Xác nhận hoàn tất trao trả 2 chiều -> Chỉ chuyển sang "Đã trao trả" (TT_04) khi cả 2 xác nhận
 router.post(
     '/confirm-handover',
     verificationRequestController.confirmHandoverController
@@ -51,6 +51,12 @@ router.post(
 router.post(
     '/cancel-handover',
     verificationRequestController.cancelHandoverController
+);
+
+// 7. Gửi lời cảm ơn sau khi hoàn tất trao trả (TT_04)
+router.post(
+    '/thank-you',
+    verificationRequestController.sendThankYouController
 );
 
 module.exports = router;

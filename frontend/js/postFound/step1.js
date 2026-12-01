@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     slot.querySelector('.remove-img-btn').addEventListener('click', (ev) => {
                         ev.stopPropagation();
                         selectedImageFiles.splice(index, 1);
+                        if (selectedImageFiles.length <= 4 && typeof window.clearFieldError === 'function') {
+                            window.clearFieldError('drop-zone');
+                        }
                         updateImagePreviews();
                     });
                 };
@@ -63,13 +66,30 @@ document.addEventListener('DOMContentLoaded', () => {
             file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024
         );
 
+        let errorMessage = '';
+        let errorTitle = '';
         if (validFiles.length !== selectedFiles.length) {
-            alert("Chỉ nhận ảnh hợp lệ có dung lượng tối đa 5MB.");
+            errorTitle = 'Ảnh không hợp lệ';
+            errorMessage = 'Chỉ nhận ảnh hợp lệ (PNG, JPG, WEBP) có dung lượng tối đa 5MB.';
         }
 
         const remainingSlots = 4 - selectedImageFiles.length;
         if (validFiles.length > remainingSlots) {
-            alert("Chỉ được tải lên tối đa 4 hình ảnh.");
+            errorTitle = errorTitle || 'Vượt quá số lượng ảnh';
+            errorMessage = errorMessage
+                ? `${errorMessage} Chỉ được tải lên tối đa 4 hình ảnh.`
+                : 'Chỉ được tải lên tối đa 4 hình ảnh.';
+        }
+
+        if (errorMessage) {
+            window.setFieldError?.('drop-zone', errorMessage);
+            window.showAlertModal?.({
+                title: errorTitle,
+                message: errorMessage,
+                type: 'warning'
+            });
+        } else if (validFiles.length > 0) {
+            window.clearFieldError?.('drop-zone');
         }
 
         selectedImageFiles.push(...validFiles.slice(0, remainingSlots));
@@ -105,12 +125,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. XÃ LÝ SỰ KIỆN BẤM NÚT "TIẾP TỤC SANG BƯỚC 2" & GỌI AI PHÂN TÍCH NHÁP
+    // 2. XỬ LÝ SỰ KIỆN BẤM NÚT "TIẾP TỤC SANG BƯỚC 2" & GỌI AI PHÂN TÍCH NHÁP
     if (btnNextStep1) {
         btnNextStep1.addEventListener('click', async () => {
-            // Kiểm tra bắt buộc phải có ít nhất 1 hình ảnh
-            if (selectedImageFiles.length === 0) {
-                alert("Vui lòng tải lên ít nhất một hình ảnh đồ vật nhặt được trước khi tiếp tục!");
+            // Validation UI & goToStep(2) handled by post-found.html; bail out quietly if invalid
+            if (selectedImageFiles.length === 0 || selectedImageFiles.length > 4) {
                 return;
             }
 
@@ -149,22 +168,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Lưu kết quả JSON do AI trả về vào state tổng
                     window.foundFormState.aiData = result.data;
                     console.log("[Step 1] AI phân tích thành công:", result.data);
-                    populateStep2WithAIData(result.data)
-                    // TODO: Chuyển giao diện từ Step 1 sang Step 2 ở đây
-                    // Ví dụ:
-                    // document.getElementById('step-panel-1').classList.add('hidden');
-                    // document.getElementById('step-panel-2').classList.remove('hidden');
-                    // autoFillStep2Form(result.data); // Hàm tự động điền dữ liệu vào form Bước 2
-
-                    // alert("AI đã phân tích xong hình ảnh! Chuyển sang Bước 2 nhé 🎉");
-
+                    populateStep2WithAIData(result.data);
                 } else {
-                    alert(`AI phân tích thất bại: ${result.message || "Lỗi không xác định"}`);
+                    window.showAlertModal?.({
+                        title: "AI phân tích thất bại",
+                        message: `AI phân tích thất bại: ${result.message || "Lỗi không xác định"}`,
+                        type: "warning"
+                    });
                 }
 
             } catch (error) {
                 console.error("[Step 1 Error] Lỗi kết nối AI:", error);
-                alert("Không thể kết nối đến server phân tích AI! Kiểm tra lại server backend.");
+                window.showAlertModal?.({
+                    title: "Không thể kết nối AI",
+                    message: error.message || "Không thể kết nối đến server phân tích AI! Kiểm tra lại server backend.",
+                    type: "error"
+                });
             } finally {
                 // Khôi phục trạng thái nút bấm
                 btnNextStep1.disabled = false;

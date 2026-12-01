@@ -17,15 +17,19 @@ exports.postLostItemWithMultipleImages = (req, res) => {
         // `req.files` sẽ là một mảng (array) chứa các file do Multer bắt được
         const resultData = lostItemService.createLostItemWithMultipleImages(db, req.body, req.files);
 
-        return res.status(200).json({
+        return res.status(201).json({
             success: true,
             message: `Đăng tin thành công kèm theo ${resultData.uploadedImagesCount} hình ảnh!`,
-            data: resultData.lossItem
+            data: resultData.lossItem,
+            uploadedImagesCount: resultData.uploadedImagesCount,
+            matchesCount: resultData.matchesCount
         });
 
     } catch (error) {
         console.error("[Controller Error]:", error.message);
-        const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+        const statusCode = Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 600
+            ? error.statusCode
+            : 500;
         return res.status(statusCode).json({
             success: false,
             message: statusCode >= 500 ? "Lỗi xử lý server!" : error.message

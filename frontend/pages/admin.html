@@ -552,7 +552,7 @@
             <thead>
               <tr
                 class="bg-stone-50/80 dark:bg-stone-900/60 text-[#797675] dark:text-stone-400 font-semibold border-b border-stone-200 dark:border-stone-800">
-                <th class="py-3 px-4 w-24">Mã tin</th>
+                <th class="py-3 px-4 w-16 text-center">STT</th>
                 <th class="py-3 px-4 w-16 text-center">Ảnh</th>
                 <th class="py-3 px-4 min-w-[220px]">Tên món đồ &amp; Danh mục</th>
                 <th class="py-3 px-4 w-28">Phân loại</th>
@@ -711,7 +711,7 @@
         </div>
         <div>
           <h3 class="font-bold text-base text-[#1b1c1c] dark:text-white">Ẩn bài đăng khỏi hệ thống</h3>
-          <p class="text-xs text-[#797675] dark:text-stone-400" id="hide-post-code">Mã tin: #POST</p>
+          <p class="text-xs text-[#797675] dark:text-stone-400" id="hide-post-code">STT: #</p>
         </div>
       </div>
 
@@ -924,7 +924,7 @@
         </button>
       </div>
 
-      <form id="add-account-form" onsubmit="event.preventDefault(); submitNewAccount();"
+      <form id="add-account-form" novalidate onsubmit="event.preventDefault(); submitNewAccount();"
         class="space-y-3 text-xs sm:text-sm">
         <div>
           <label class="block font-semibold mb-1 text-[#1b1c1c] dark:text-stone-200">Họ và tên *</label>
@@ -1628,6 +1628,16 @@
       `;
     }
 
+    let displayedPostSttMap = new Map();
+    function getPostStt(postId) {
+      const key = String(postId || "");
+      if (displayedPostSttMap.has(key)) {
+        return displayedPostSttMap.get(key);
+      }
+      const idx = adminPosts.findIndex(p => String(p.id) === key);
+      return idx >= 0 ? idx + 1 : "";
+    }
+
     function renderPosts(postsToRender) {
       const tbody = document.getElementById("posts-table-body");
       const mobileList = document.getElementById("posts-mobile-list");
@@ -1637,6 +1647,7 @@
 
       tbody.innerHTML = "";
       mobileList.innerHTML = "";
+      displayedPostSttMap.clear();
 
       if (postsToRender.length === 0) {
         if (emptyState) emptyState.classList.remove("hidden");
@@ -1644,11 +1655,12 @@
       }
       if (emptyState) emptyState.classList.add("hidden");
 
-      postsToRender.forEach(post => {
+      postsToRender.forEach((post, idx) => {
+        const stt = idx + 1;
+        displayedPostSttMap.set(String(post.id), stt);
         const normStatus = normalizePostStatus(post.status);
         const isHidden = normStatus === "hidden";
         const isPctsv = post.isPctsv || post.reporterName === "Cán bộ PCTSV" || (post.reporterId && post.reporterId.startsWith("CB"));
-        const postId = escapeAdminHtml(post.id);
         const postTitle = escapeAdminHtml(post.title);
         const postCategory = escapeAdminHtml(post.category);
         const reporterName = escapeAdminHtml(post.reporterName);
@@ -1672,7 +1684,7 @@
         const tr = document.createElement("tr");
         tr.className = `hover:bg-stone-50/70 dark:hover:bg-stone-800/40 transition-colors ${isHidden ? 'opacity-70' : ''}`;
         tr.innerHTML = `
-          <td class="py-3 px-4 font-mono font-bold text-xs text-[#797675] dark:text-stone-400">${postId}</td>
+          <td class="py-3 px-4 font-mono font-bold text-xs text-[#797675] dark:text-stone-400 text-center">${stt}</td>
           <td class="py-3 px-4 text-center">
             <img src="${photo}" alt="${postTitle}" class="w-9 h-9 rounded-lg object-cover mx-auto border border-stone-200 dark:border-stone-700">
           </td>
@@ -1710,7 +1722,7 @@
             <img src="${photo}" alt="${postTitle}" class="w-12 h-12 rounded-lg object-cover border border-stone-200 dark:border-stone-700 shrink-0">
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-mono text-[11px] font-bold text-[#797675] dark:text-stone-400">${postId}</span>
+                <span class="font-mono text-[11px] font-bold text-[#797675] dark:text-stone-400">STT: ${stt}</span>
                 ${getPostStatusBadge(post)}
               </div>
               <h4 class="font-bold text-sm text-[#1b1c1c] dark:text-white truncate mt-0.5 flex items-center gap-1.5">
@@ -2164,31 +2176,39 @@
 
     function openHidePostModal(postId) {
       hidingPostId = postId;
+      const post = adminPosts.find(p => p.id === postId);
+      const stt = getPostStt(postId);
       const codeEl = document.getElementById("hide-post-code");
-      if (codeEl) codeEl.innerText = `Mã tin: ${postId}`;
+      if (codeEl) {
+        codeEl.innerText = post ? `STT: ${stt} • ${post.title}` : `STT: ${stt}`;
+      }
       const sel = document.getElementById("hide-reason-select");
       if (sel) sel.value = "Bài đăng có dấu hiệu gian lận / thông tin sai lệch";
       const customWrapper = document.getElementById("hide-reason-custom-wrapper");
       if (customWrapper) customWrapper.classList.add("hidden");
       const customInput = document.getElementById("hide-reason-custom");
       if (customInput) customInput.value = "";
+      window.clearFormErrors?.(document.getElementById("modal-hide-post"));
       document.getElementById("modal-hide-post")?.classList.remove("hidden");
     }
 
     function closeHidePostModal() {
       hidingPostId = null;
+      window.clearFormErrors?.(document.getElementById("modal-hide-post"));
       document.getElementById("modal-hide-post")?.classList.add("hidden");
     }
 
     function toggleCustomHideReason() {
       const sel = document.getElementById("hide-reason-select");
       const wrapper = document.getElementById("hide-reason-custom-wrapper");
+      if (sel) window.clearFieldError?.(sel);
       if (sel && wrapper) {
         if (sel.value === "other") {
           wrapper.classList.remove("hidden");
           document.getElementById("hide-reason-custom")?.focus();
         } else {
           wrapper.classList.add("hidden");
+          window.clearFieldError?.("hide-reason-custom");
         }
       }
     }
@@ -2198,11 +2218,26 @@
       const post = adminPosts.find(p => p.id === hidingPostId);
       if (!post) return;
       const postId = hidingPostId;
+      const stt = getPostStt(postId);
       const sel = document.getElementById("hide-reason-select");
+      const customInput = document.getElementById("hide-reason-custom");
+      window.clearFieldError?.(sel);
+      window.clearFieldError?.(customInput);
+
       let reason = sel ? sel.value : "";
+      if (!reason) {
+        window.setFieldError?.(sel, "Vui lòng chọn lý do ẩn bài đăng.");
+        sel?.focus();
+        return;
+      }
       if (reason === "other") {
-        const customInput = document.getElementById("hide-reason-custom");
-        reason = (customInput && customInput.value.trim()) ? customInput.value.trim() : "Lý do khác do Quản trị viên chỉ định";
+        const customReason = customInput ? customInput.value.trim() : "";
+        if (!customReason) {
+          window.setFieldError?.(customInput, "Vui lòng nhập lý do ẩn bài đăng cụ thể.");
+          customInput?.focus();
+          return;
+        }
+        reason = customReason;
       }
 
       try {
@@ -2213,7 +2248,7 @@
         closeHidePostModal();
         const refreshed = await refreshAdminData(false);
         showToast(
-          refreshed ? `Đã ẩn bài đăng ${postId} ("${post.title}").` : "Đã ẩn bài đăng nhưng không tải lại được danh sách.",
+          refreshed ? `Đã ẩn bài đăng STT: ${stt} ("${post.title}").` : "Đã ẩn bài đăng nhưng không tải lại được danh sách.",
           refreshed ? "success" : "warning"
         );
       } catch (error) {
@@ -2224,13 +2259,14 @@
     async function unhidePost(postId) {
       const post = adminPosts.find(p => p.id === postId);
       if (!post) return;
+      const stt = getPostStt(postId);
       try {
         await adminRequest(`/posts/${encodeURIComponent(postId)}/status`, {
           method: "PATCH",
           body: JSON.stringify({ status: post.previousStatus || "student_holding" })
         });
         const refreshed = await refreshAdminData(false);
-        showToast(refreshed ? `Đã bỏ ẩn bài đăng ${postId}.` : "Đã cập nhật bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
+        showToast(refreshed ? `Đã bỏ ẩn bài đăng STT: ${stt} ("${post.title}").` : "Đã cập nhật bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
       } catch (error) {
         showToast(error.message, "error");
       }
@@ -2239,13 +2275,14 @@
     async function dismissReport(postId) {
       const post = adminPosts.find(p => p.id === postId);
       if (!post) return;
+      const stt = getPostStt(postId);
       try {
         await adminRequest(`/posts/${encodeURIComponent(postId)}/status`, {
           method: "PATCH",
           body: JSON.stringify({ status: "student_holding" })
         });
         const refreshed = await refreshAdminData(false);
-        showToast(refreshed ? `Đã đưa bài đăng ${postId} về trạng thái đang giữ.` : "Đã cập nhật bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
+        showToast(refreshed ? `Đã đưa bài đăng STT: ${stt} ("${post.title}") về trạng thái đang giữ.` : "Đã cập nhật bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
       } catch (error) {
         showToast(error.message, "error");
       }
@@ -2256,9 +2293,10 @@
     function openDeletePostModal(postId) {
       deletingPostId = postId;
       const post = adminPosts.find(p => p.id === postId);
+      const stt = getPostStt(postId);
       const msgEl = document.getElementById("confirm-delete-msg");
       if (msgEl) {
-        msgEl.textContent = `Bạn có chắc chắn muốn xóa vĩnh viễn bài đăng ${postId} (${post ? post.title : ''}) khỏi hệ thống? Thao tác này không cần nhập lý do và không thể hoàn tác.`;
+        msgEl.textContent = `Bạn có chắc chắn muốn xóa vĩnh viễn bài đăng STT: ${stt}${post ? ` ("${post.title}")` : ''} khỏi hệ thống? Thao tác này không cần nhập lý do và không thể hoàn tác.`;
       }
       document.getElementById("modal-confirm-delete")?.classList.remove("hidden");
     }
@@ -2272,12 +2310,13 @@
       if (!deletingPostId) return;
       const postId = deletingPostId;
       const post = adminPosts.find(p => p.id === postId);
-      const title = post ? post.title : postId;
+      const stt = getPostStt(postId);
+      const titleLabel = post ? `STT: ${stt} ("${post.title}")` : `STT: ${stt}`;
       try {
         await adminRequest(`/posts/${encodeURIComponent(postId)}`, { method: "DELETE" });
         closeDeletePostModal();
         const refreshed = await refreshAdminData(false);
-        showToast(refreshed ? `Đã xóa bài đăng ${postId} ("${title}") khỏi hệ thống.` : "Đã xóa bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
+        showToast(refreshed ? `Đã xóa bài đăng ${titleLabel} khỏi hệ thống.` : "Đã xóa bài đăng nhưng không tải lại được danh sách.", refreshed ? "success" : "warning");
       } catch (error) {
         showToast(error.message, "error");
       }
@@ -2364,6 +2403,7 @@
           const label = chosenSecCount > 0 ? `${currentHex} (+${chosenSecCount})` : currentHex;
           if (triggerTxt) triggerTxt.textContent = label;
           if (hiddenInp) hiddenInp.value = currentHex;
+          window.clearFieldError?.("pctsv-color-picker-trigger");
         }
       };
 
@@ -2497,7 +2537,10 @@
 
     function resetPctsvModalState() {
       const form = document.getElementById("form-add-pctsv-post");
-      if (form) form.reset();
+      if (form) {
+        form.reset();
+        window.clearFormErrors?.(form);
+      }
       pctsvMainFile = null;
       pctsvThumbnailFiles = [];
       pctsvExtraColors = [];
@@ -2529,12 +2572,16 @@
     }
 
     function closeAddPctsvPostModal() {
+      window.clearFormErrors?.(document.getElementById("form-add-pctsv-post"));
       document.getElementById("modal-add-pctsv-post")?.classList.add("hidden");
     }
 
     function syncPctsvLocation(selection = {}) {
       pctsvFloorNumber = Number.isInteger(selection.floorNumber) ? selection.floorNumber : null;
       updatePctsvFloorLockState();
+      if (selection.buildingId) window.clearFieldError?.("pctsv-loc-faculty");
+      if (selection.floorId) window.clearFieldError?.("pctsv-loc-floor");
+      if (selection.roomId) window.clearFieldError?.("pctsv-loc-room");
       const getSelectedLabel = id => {
         const select = document.getElementById(id);
         return select?.value ? select.selectedOptions[0]?.textContent?.trim() || "" : "";
@@ -2547,6 +2594,7 @@
       const locInput = document.getElementById("pctsv-location");
       if (locInput) {
         locInput.value = parts.join(" - ");
+        if (locInput.value.trim()) window.clearFieldError?.(locInput);
       }
     }
 
@@ -2560,9 +2608,21 @@
       document.getElementById("pctsv-thumb-input")?.click();
     }
 
+    function isValidPctsvImageFile(file) {
+      return Boolean(file && file.type && file.type.startsWith("image/") && file.size <= 5 * 1024 * 1024);
+    }
+
     function handlePctsvThumbFileSelect(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
+        if (!isValidPctsvImageFile(file)) {
+          const msg = "Chỉ nhận ảnh hợp lệ (JPG, PNG, WEBP) có dung lượng tối đa 5MB.";
+          window.setFieldError?.("pctsv-drop-zone", msg);
+          window.showAlertModal?.({ title: "Ảnh không hợp lệ", message: msg, type: "warning" });
+          input.value = "";
+          return;
+        }
+        window.clearFieldError?.("pctsv-drop-zone");
         pctsvThumbnailFiles[currentThumbIndex - 1] = file;
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -2578,6 +2638,14 @@
     function handlePctsvFileSelect(input) {
       if (input.files && input.files[0]) {
         const file = input.files[0];
+        if (!isValidPctsvImageFile(file)) {
+          const msg = "Chỉ nhận ảnh hợp lệ (JPG, PNG, WEBP) có dung lượng tối đa 5MB.";
+          window.setFieldError?.("pctsv-drop-zone", msg);
+          window.showAlertModal?.({ title: "Ảnh không hợp lệ", message: msg, type: "warning" });
+          input.value = "";
+          return;
+        }
+        window.clearFieldError?.("pctsv-drop-zone");
         pctsvMainFile = file;
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -2608,6 +2676,13 @@
       if (dropZone) dropZone.classList.remove("border-[#1f3227]", "bg-stone-100/80");
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
         const file = e.dataTransfer.files[0];
+        if (!isValidPctsvImageFile(file)) {
+          const msg = "Chỉ nhận ảnh hợp lệ (JPG, PNG, WEBP) có dung lượng tối đa 5MB.";
+          window.setFieldError?.("pctsv-drop-zone", msg);
+          window.showAlertModal?.({ title: "Ảnh không hợp lệ", message: msg, type: "warning" });
+          return;
+        }
+        window.clearFieldError?.("pctsv-drop-zone");
         pctsvMainFile = file;
         const reader = new FileReader();
         reader.onload = function (evt) {
@@ -2637,29 +2712,39 @@
 
     async function handleCreatePctsvPost(e) {
       e.preventDefault();
-      const title = document.getElementById("pctsv-title")?.value.trim() || "";
-      const categoryId = document.getElementById("pctsv-category")?.value || "";
-      const color = document.getElementById("pctsv-color")?.value.trim() || "";
-      const buildingId = document.getElementById("pctsv-loc-faculty")?.value || "";
-      const floorId = document.getElementById("pctsv-loc-floor")?.value || "";
+      const form = document.getElementById("form-add-pctsv-post");
+      window.clearFormErrors?.(form);
+
+      const titleEl = document.getElementById("pctsv-title");
+      const categoryEl = document.getElementById("pctsv-category");
+      const colorHiddenEl = document.getElementById("pctsv-color");
+      const colorTriggerEl = document.getElementById("pctsv-color-picker-trigger");
+      const facultyEl = document.getElementById("pctsv-loc-faculty");
+      const floorEl = document.getElementById("pctsv-loc-floor");
       const roomSelect = document.getElementById("pctsv-loc-room");
+      const locationEl = document.getElementById("pctsv-location");
+      const dateEl = document.getElementById("pctsv-date");
+      const timeEl = document.getElementById("pctsv-time");
+      const storageEl = document.getElementById("pctsv-storage");
+      const noteEl = document.getElementById("pctsv-note");
+      const questionEl = document.getElementById("pctsv-question");
+      const dropZoneEl = document.getElementById("pctsv-drop-zone");
+
+      const title = titleEl?.value.trim() || "";
+      const categoryId = categoryEl?.value || "";
+      const color = colorHiddenEl?.value.trim() || "";
+      const buildingId = facultyEl?.value || "";
+      const floorId = floorEl?.value || "";
       const roomId = roomSelect?.value || "";
       const roomName = roomSelect?.selectedOptions[0]?.textContent?.trim() || "";
-      const location = document.getElementById("pctsv-location")?.value.trim() || "";
-      const dateVal = document.getElementById("pctsv-date")?.value.trim() || "";
-      const rawTime = document.getElementById("pctsv-time")?.value.trim() || "";
+      const location = locationEl?.value.trim() || "";
+      const dateVal = dateEl?.value.trim() || "";
+      const rawTime = timeEl?.value.trim() || "";
       const timeMatch = rawTime.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
       const timeVal = timeMatch ? `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}` : "";
-      const storage = document.getElementById("pctsv-storage")?.value.trim() || "";
-      const note = document.getElementById("pctsv-note")?.value.trim() || "";
-      const question = document.getElementById("pctsv-question")?.value.trim() || "";
-
-      if (!title || !categoryId || !color || !buildingId || !floorId
-        || !Number.isInteger(pctsvFloorNumber) || !roomId || !roomName
-        || !dateVal || !timeVal || !storage || !question || !note) {
-        showToast("Vui lòng nhập đầy đủ thông tin bài đăng.", "warning");
-        return;
-      }
+      const storage = storageEl?.value.trim() || "";
+      const note = noteEl?.value.trim() || "";
+      const question = questionEl?.value.trim() || "";
 
       const previewImg = document.getElementById("pctsv-preview-img");
       const previewContainer = document.getElementById("pctsv-preview-container");
@@ -2672,8 +2757,43 @@
         ...(pctsvMainFile ? [pctsvMainFile] : []),
         ...pctsvThumbnailFiles.filter(Boolean)
       ].slice(0, 5);
+
+      let firstInvalidEl = null;
+      const markInvalid = (el, message) => {
+        if (!el) return;
+        window.setFieldError?.(el, message);
+        if (!firstInvalidEl) firstInvalidEl = el;
+      };
+
+      if (!title) markInvalid(titleEl, "Vui lòng nhập tiêu đề bài đăng.");
+      if (!categoryId) markInvalid(categoryEl, "Vui lòng chọn loại đồ vật.");
+      if (!color) markInvalid(colorTriggerEl, "Vui lòng chọn màu sắc chủ đạo.");
+      if (!note) markInvalid(noteEl, "Vui lòng nhập mô tả đặc điểm nhận dạng.");
+
+      if (!buildingId) {
+        markInvalid(facultyEl, "Vui lòng chọn Khoa / Khu.");
+      } else if (!floorId || !Number.isInteger(pctsvFloorNumber)) {
+        markInvalid(floorEl, "Vui lòng chọn Tầng.");
+      } else if (!roomId || !roomName) {
+        markInvalid(roomSelect, "Vui lòng chọn Phòng / Vị trí.");
+      }
+      if (!location) markInvalid(locationEl, "Vui lòng nhập địa điểm nhặt được.");
+
+      if (!dateVal) markInvalid(dateEl, "Vui lòng chọn ngày nhặt.");
+      if (!rawTime) {
+        markInvalid(timeEl, "Vui lòng nhập thời gian nhặt (VD: 14:15).");
+      } else if (!timeVal) {
+        markInvalid(timeEl, "Giờ không hợp lệ. Vui lòng nhập theo định dạng HH:MM (VD: 14:15).");
+      }
+      if (!storage) markInvalid(storageEl, "Vui lòng nhập vị trí lưu giữ tại PCTSV.");
+      if (!question) markInvalid(questionEl, "Vui lòng nhập câu hỏi bảo mật xác minh.");
       if (!imageFiles.length && !imageUrl) {
-        showToast("Vui lòng tải lên ít nhất 1 hình ảnh đồ vật để đăng tin!", "warning");
+        markInvalid(dropZoneEl, "Vui lòng tải lên ít nhất 1 hình ảnh đồ vật (tối đa 5 ảnh).");
+      }
+
+      if (firstInvalidEl) {
+        firstInvalidEl.scrollIntoView?.({ behavior: "smooth", block: "center" });
+        if (typeof firstInvalidEl.focus === "function") firstInvalidEl.focus();
         return;
       }
 
@@ -2722,7 +2842,7 @@
       const normStatus = normalizePostStatus(post.status);
       const isPctsv = post.isPctsv || post.reporterName === "Cán bộ PCTSV" || (post.reporterId && post.reporterId.startsWith("CB"));
       const postIdArg = escapeAdminHtml(JSON.stringify(String(post.id)));
-      const safePostId = escapeAdminHtml(post.id);
+      const sttLabel = escapeAdminHtml(String(getPostStt(post.id)));
       const safeTitle = escapeAdminHtml(post.title);
       const safeCategory = escapeAdminHtml(post.category);
       const safeLocation = escapeAdminHtml(post.location);
@@ -2745,7 +2865,7 @@
           <span class="flex items-center gap-1.5 flex-wrap">
             <span>${safeTitle}</span>
             ${pctsvBadge}
-            <span class="text-xs font-mono font-normal text-stone-500">(${safePostId})</span>
+            <span class="text-xs font-mono font-normal text-stone-500">(STT: ${sttLabel})</span>
           </span>
         `;
       }
@@ -3012,25 +3132,83 @@
 
     // Modal Thêm Tài Khoản / Người dùng vào danh sách điểm thưởng
     function openAddAccountModal() {
+      window.clearFormErrors?.(document.getElementById("add-account-form"));
       document.getElementById("modal-add-account").classList.remove("hidden");
     }
     function closeAddAccountModal() {
+      window.clearFormErrors?.(document.getElementById("add-account-form"));
       document.getElementById("modal-add-account").classList.add("hidden");
     }
     async function submitNewAccount() {
-      const name = document.getElementById("new-acc-name").value.trim();
-      const code = document.getElementById("new-acc-id").value.trim();
-      const scoreVal = document.getElementById("new-acc-score").value.trim();
-      const points = scoreVal !== "" ? Math.max(0, parseInt(scoreVal) || 0) : null;
-      const dept = document.getElementById("new-acc-dept").value.trim() || "Trường Đại học Cần Thơ";
-      const email = document.getElementById("new-acc-email").value.trim() || `${code.toLowerCase()}@student.ctu.edu.vn`;
-      const phone = document.getElementById("new-acc-phone").value.trim();
-      const password = document.getElementById("new-acc-password").value;
+      const form = document.getElementById("add-account-form");
+      window.clearFormErrors?.(form);
+
+      const nameEl = document.getElementById("new-acc-name");
+      const idEl = document.getElementById("new-acc-id");
+      const scoreEl = document.getElementById("new-acc-score");
+      const deptEl = document.getElementById("new-acc-dept");
+      const emailEl = document.getElementById("new-acc-email");
+      const phoneEl = document.getElementById("new-acc-phone");
+      const passwordEl = document.getElementById("new-acc-password");
+
+      const name = nameEl?.value.trim() || "";
+      const code = idEl?.value.trim() || "";
+      const scoreVal = scoreEl?.value.trim() || "";
+      const rawEmail = emailEl?.value.trim() || "";
+      const rawPhone = phoneEl?.value.trim() || "";
+      const cleanPhone = rawPhone.replace(/\s+/g, "");
+      const password = passwordEl?.value || "";
+
+      let firstInvalid = null;
+      const markInvalid = (el, message) => {
+        if (!el) return;
+        window.setFieldError?.(el, message);
+        if (!firstInvalid) firstInvalid = el;
+      };
+
+      if (!name) {
+        markInvalid(nameEl, "Vui lòng nhập họ và tên.");
+      }
+      if (!code) {
+        markInvalid(idEl, "Vui lòng nhập mã định danh (MSSV hoặc mã cán bộ).");
+      }
+
+      let points = null;
+      if (scoreVal !== "") {
+        const parsedScore = Number(scoreVal);
+        if (!Number.isInteger(parsedScore) || parsedScore < 0 || parsedScore > 100) {
+          markInvalid(scoreEl, "Điểm khởi tạo phải là số nguyên từ 0 đến 100.");
+        } else {
+          points = parsedScore;
+        }
+      }
+
+      if (!password) {
+        markInvalid(passwordEl, "Vui lòng nhập mật khẩu tạm thời.");
+      } else if (password.length < 8) {
+        markInvalid(passwordEl, "Mật khẩu tạm thời phải có ít nhất 8 ký tự.");
+      }
+
+      if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+        markInvalid(emailEl, "Địa chỉ email không đúng định dạng (VD: anb2301234@student.ctu.edu.vn).");
+      }
+
+      if (rawPhone && !/^[0-9]{10,11}$/.test(cleanPhone)) {
+        markInvalid(phoneEl, "Số điện thoại không hợp lệ (cần 10-11 chữ số).");
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus?.();
+        return;
+      }
+
+      const dept = deptEl?.value.trim() || "Trường Đại học Cần Thơ";
+      const email = rawEmail || `${code.toLowerCase()}@student.ctu.edu.vn`;
 
       try {
         await adminRequest("/accounts", {
           method: "POST",
-          body: JSON.stringify({ code, name, password, dept, email, phone, points })
+          body: JSON.stringify({ code, name, password, dept, email, phone: cleanPhone, points })
         });
         closeAddAccountModal();
         document.getElementById("add-account-form").reset();
@@ -3348,7 +3526,7 @@
       </div>
 
       <!-- Form 2 Cột hoàn chỉnh chuẩn UI/UX Pro Max (Mirroring edit-form layout) -->
-      <form id="form-add-pctsv-post" onsubmit="handleCreatePctsvPost(event);" class="space-y-5 text-xs">
+      <form id="form-add-pctsv-post" novalidate onsubmit="handleCreatePctsvPost(event);" class="space-y-5 text-xs">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
           <!-- CỘT TRÁI (7 CỘT): CÁC TRƯỜNG THÔNG TIN ĐỒ VẬT -->
@@ -3543,9 +3721,9 @@
             <!-- 7. Câu hỏi bảo mật -->
             <div>
               <label class="block font-bold text-[#1b1c1c] dark:text-stone-200 mb-1.5 text-xs">
-                Câu hỏi bảo mật xác minh quyền sở hữu
+                Câu hỏi bảo mật xác minh quyền sở hữu <span class="text-rose-600">*</span>
               </label>
-              <input type="text" id="pctsv-question"
+              <input type="text" id="pctsv-question" required
                 placeholder="VD: Mã số in trên thẻ sinh viên hoặc đặc điểm nhận dạng riêng biệt là gì?" value=""
                 class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-[#fcf9f8] dark:bg-stone-800/60 text-[#1b1c1c] dark:text-white text-xs font-medium focus:outline-none focus:border-[#1f3227] dark:focus:border-emerald-500 transition-colors">
             </div>

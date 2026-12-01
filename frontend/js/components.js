@@ -61,6 +61,532 @@ function updateCtuTabFavicon(themeColor = "#1f3227") {
   }
 }
 
+// =========================================================================
+// SHARED AUTH, MODAL & FORM VALIDATION HELPERS (window.*)
+// =========================================================================
+(function initSharedUiHelpers() {
+  if (typeof window === "undefined") return;
+
+  function ensureSharedUiStyles() {
+    if (typeof document === "undefined") return;
+    if (document.getElementById("ctu-shared-ui-styles")) return;
+    const style = document.createElement("style");
+    style.id = "ctu-shared-ui-styles";
+    style.textContent = `
+      .ctu-field-invalid,
+      html.dark .ctu-field-invalid {
+        border-color: #f43f5e !important;
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2) !important;
+      }
+      .ctu-field-invalid:focus,
+      html.dark .ctu-field-invalid:focus {
+        border-color: #e11d48 !important;
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28) !important;
+      }
+      .ctu-field-error,
+      .ctu-static-field-error {
+        color: #e11d48;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        margin-top: 0.25rem;
+      }
+      html.dark .ctu-field-error,
+      html.dark .ctu-static-field-error {
+        color: #fb7185;
+      }
+      .ctu-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background-color: rgba(0, 0, 0, 0.6);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        animation: ctuModalFadeIn 150ms ease-out;
+      }
+      .ctu-modal-card {
+        width: 100%;
+        max-width: 26rem;
+        border-radius: 1rem;
+        background-color: #ffffff;
+        color: #1b1c1c;
+        border: 1px solid #e7e1df;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        padding: 1.5rem;
+        animation: ctuModalScaleIn 160ms ease-out;
+      }
+      html.dark .ctu-modal-card {
+        background-color: #1c1d1c;
+        color: #f4f4f2;
+        border-color: #323634;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .ctu-modal-message {
+        color: #525753;
+        white-space: pre-line;
+      }
+      html.dark .ctu-modal-message {
+        color: #b7bdb9;
+      }
+      .ctu-modal-btn-primary {
+        background-color: #35483d;
+        color: #ffffff;
+      }
+      .ctu-modal-btn-primary:hover {
+        background-color: #28382f;
+      }
+      .ctu-modal-btn-danger {
+        background-color: #dc2626;
+        color: #ffffff;
+      }
+      .ctu-modal-btn-danger:hover {
+        background-color: #b91c1c;
+      }
+      .ctu-modal-btn-secondary {
+        background-color: #f3efed;
+        color: #1b1c1c;
+        border: 1px solid #e7e1df;
+      }
+      .ctu-modal-btn-secondary:hover {
+        background-color: #e7e1df;
+      }
+      html.dark .ctu-modal-btn-secondary {
+        background-color: #2a2d2b;
+        color: #e5e7e6;
+        border-color: #3c403d;
+      }
+      html.dark .ctu-modal-btn-secondary:hover {
+        background-color: #363a37;
+      }
+      @keyframes ctuModalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes ctuModalScaleIn {
+        from { opacity: 0; transform: scale(0.96) translateY(4px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  window.getCurrentUser = function getCurrentUser() {
+    try {
+      const raw = localStorage.getItem("currentUser");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (err) {
+      console.warn("Không thể đọc currentUser từ localStorage:", err);
+      return null;
+    }
+  };
+
+  window.getCurrentUserId = function getCurrentUserId() {
+    const user = window.getCurrentUser();
+    const fromUser = user && user.ND_id ? String(user.ND_id).trim() : "";
+    if (fromUser) return fromUser;
+    try {
+      return String(localStorage.getItem("ctu_user_id") || "").trim();
+    } catch {
+      return "";
+    }
+  };
+
+  const MODAL_TYPES = {
+    info: {
+      defaultTitle: "Thông báo",
+      iconWrapStyle: "background-color: rgba(53, 72, 61, 0.12); color: #35483d;",
+      iconWrapDarkStyle: "background-color: rgba(114, 158, 132, 0.18); color: #9fc4ae;",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>`,
+    },
+    success: {
+      defaultTitle: "Thành công",
+      iconWrapStyle: "background-color: rgba(16, 185, 129, 0.14); color: #059669;",
+      iconWrapDarkStyle: "background-color: rgba(16, 185, 129, 0.2); color: #34d399;",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
+    },
+    warning: {
+      defaultTitle: "Cảnh báo",
+      iconWrapStyle: "background-color: rgba(245, 158, 11, 0.16); color: #d97706;",
+      iconWrapDarkStyle: "background-color: rgba(245, 158, 11, 0.22); color: #fbbf24;",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>`,
+    },
+    error: {
+      defaultTitle: "Có lỗi xảy ra",
+      iconWrapStyle: "background-color: rgba(244, 63, 94, 0.14); color: #e11d48;",
+      iconWrapDarkStyle: "background-color: rgba(244, 63, 94, 0.22); color: #fb7185;",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg>`,
+    },
+  };
+
+  function normalizeAlertArgs(optsOrMsg, maybeMsg, maybeType) {
+    if (optsOrMsg && typeof optsOrMsg === "object") {
+      const type = MODAL_TYPES[optsOrMsg.type] ? optsOrMsg.type : "info";
+      return {
+        title: optsOrMsg.title || MODAL_TYPES[type].defaultTitle,
+        message: optsOrMsg.message != null ? String(optsOrMsg.message) : "",
+        type,
+        confirmText: optsOrMsg.confirmText || "Đã hiểu",
+      };
+    }
+
+    const knownTypes = ["info", "success", "warning", "error"];
+    if (typeof maybeType === "string") {
+      const type = knownTypes.includes(maybeType) ? maybeType : "info";
+      return {
+        title: optsOrMsg ? String(optsOrMsg) : MODAL_TYPES[type].defaultTitle,
+        message: maybeMsg != null ? String(maybeMsg) : "",
+        type,
+        confirmText: "Đã hiểu",
+      };
+    }
+
+    if (typeof maybeMsg === "string") {
+      if (knownTypes.includes(maybeMsg)) {
+        const type = maybeMsg;
+        return {
+          title: MODAL_TYPES[type].defaultTitle,
+          message: optsOrMsg != null ? String(optsOrMsg) : "",
+          type,
+          confirmText: "Đã hiểu",
+        };
+      }
+      return {
+        title: optsOrMsg ? String(optsOrMsg) : MODAL_TYPES.info.defaultTitle,
+        message: maybeMsg,
+        type: "info",
+        confirmText: "Đã hiểu",
+      };
+    }
+
+    return {
+      title: MODAL_TYPES.info.defaultTitle,
+      message: optsOrMsg != null ? String(optsOrMsg) : "",
+      type: "info",
+      confirmText: "Đã hiểu",
+    };
+  }
+
+  function renderSharedModal({ title, message, type, confirmText, cancelText, isConfirm }) {
+    ensureSharedUiStyles();
+    const preset = MODAL_TYPES[type] || MODAL_TYPES.info;
+    const isDark = document.documentElement.classList.contains("dark");
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    return new Promise((resolve) => {
+      const overlay = document.createElement("div");
+      overlay.className = "ctu-modal-backdrop bg-black/60 backdrop-blur-2xs";
+      overlay.setAttribute("role", isConfirm ? "alertdialog" : "dialog");
+      overlay.setAttribute("aria-modal", "true");
+
+      const card = document.createElement("div");
+      card.className = "ctu-modal-card rounded-2xl shadow-2xl";
+
+      const headerRow = document.createElement("div");
+      headerRow.className = "flex items-start gap-3.5";
+
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "shrink-0 w-11 h-11 rounded-xl flex items-center justify-center";
+      iconWrap.style.cssText = isDark ? preset.iconWrapDarkStyle : preset.iconWrapStyle;
+      iconWrap.innerHTML = preset.svg;
+
+      const textCol = document.createElement("div");
+      textCol.className = "flex-1 min-w-0";
+
+      const headingEl = document.createElement("h3");
+      headingEl.className = "text-base font-bold leading-snug";
+      headingEl.textContent = title || preset.defaultTitle;
+
+      const msgEl = document.createElement("p");
+      msgEl.className = "ctu-modal-message mt-1.5 text-sm leading-relaxed";
+      msgEl.textContent = message || "";
+
+      textCol.appendChild(headingEl);
+      textCol.appendChild(msgEl);
+      headerRow.appendChild(iconWrap);
+      headerRow.appendChild(textCol);
+
+      const actionsRow = document.createElement("div");
+      actionsRow.className = "mt-6 flex items-center justify-end gap-2.5";
+
+      let cancelBtn = null;
+      if (isConfirm) {
+        cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "ctu-modal-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer";
+        cancelBtn.textContent = cancelText || "Hủy";
+        actionsRow.appendChild(cancelBtn);
+      }
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.type = "button";
+      const isDangerConfirm = isConfirm && type === "error";
+      confirmBtn.className = `${isDangerConfirm ? "ctu-modal-btn-danger" : "ctu-modal-btn-primary"} px-5 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer`;
+      confirmBtn.textContent = confirmText || (isConfirm ? "Xác nhận" : "Đã hiểu");
+      actionsRow.appendChild(confirmBtn);
+
+      card.appendChild(headerRow);
+      card.appendChild(actionsRow);
+      overlay.appendChild(card);
+
+      let settled = false;
+      function close(result) {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener("keydown", onKeyDown, true);
+        overlay.remove();
+        if (previousFocus && typeof previousFocus.focus === "function" && document.contains(previousFocus)) {
+          try {
+            previousFocus.focus();
+          } catch {
+            // ignore focus restoration failure
+          }
+        }
+        resolve(result);
+      }
+
+      function onKeyDown(e) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close(isConfirm ? false : undefined);
+        }
+      }
+
+      confirmBtn.addEventListener("click", () => close(isConfirm ? true : undefined));
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", () => close(false));
+      }
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) {
+          close(isConfirm ? false : undefined);
+        }
+      });
+
+      document.addEventListener("keydown", onKeyDown, true);
+      document.body.appendChild(overlay);
+      confirmBtn.focus();
+    });
+  }
+
+  window.showAlertModal = function showAlertModal(optsOrMsg, maybeMsg, maybeType) {
+    const cfg = normalizeAlertArgs(optsOrMsg, maybeMsg, maybeType);
+    return renderSharedModal({
+      title: cfg.title,
+      message: cfg.message,
+      type: cfg.type,
+      confirmText: cfg.confirmText,
+      isConfirm: false,
+    });
+  };
+
+  window.showErrorPopup = function showErrorPopup(titleOrMsg, maybeMsg) {
+    return window.showAlertModal({
+      title: maybeMsg ? String(titleOrMsg) : "Thông báo",
+      message: maybeMsg != null ? String(maybeMsg) : String(titleOrMsg || ""),
+      type: "error",
+    });
+  };
+
+  window.showConfirmModal = function showConfirmModal(opts) {
+    const cfg = opts && typeof opts === "object" ? opts : { message: String(opts || "") };
+    const type = MODAL_TYPES[cfg.type] ? cfg.type : "warning";
+    return renderSharedModal({
+      title: cfg.title || "Xác nhận thao tác",
+      message: cfg.message != null ? String(cfg.message) : "",
+      type,
+      confirmText: cfg.confirmText || "Xác nhận",
+      cancelText: cfg.cancelText || "Hủy",
+      isConfirm: true,
+    });
+  };
+
+  const INVALID_BORDER_CLASSES = ["border-rose-500", "ring-2", "ring-rose-500/20", "ctu-field-invalid"];
+
+  function resolveFieldElements(elOrId) {
+    const rawEl =
+      typeof elOrId === "string"
+        ? document.getElementById(elOrId)
+        : elOrId instanceof HTMLElement
+          ? elOrId
+          : null;
+    if (!rawEl) return null;
+
+    let visualTarget = rawEl;
+    let anchor = rawEl;
+
+    // Case 1: Custom target override via data-error-target
+    if (rawEl.dataset && rawEl.dataset.errorTarget) {
+      const customTarget = document.getElementById(rawEl.dataset.errorTarget);
+      if (customTarget) {
+        visualTarget = customTarget;
+        anchor = customTarget;
+      }
+    }
+
+    // Case 2: Searchable dropdown hidden original <select> or wrapper
+    const dropdownWrapper = rawEl.closest(".ctu-searchable-dropdown-wrapper");
+    if (dropdownWrapper) {
+      const trigger =
+        dropdownWrapper.querySelector(".ctu-searchable-trigger, button, input:not([type='hidden'])") ||
+        dropdownWrapper;
+      visualTarget = trigger;
+      anchor = dropdownWrapper;
+    } else if (rawEl.matches("select")) {
+      const siblingWrapper =
+        rawEl.nextElementSibling && rawEl.nextElementSibling.classList.contains("ctu-searchable-dropdown-wrapper")
+          ? rawEl.nextElementSibling
+          : rawEl.parentElement?.querySelector(".ctu-searchable-dropdown-wrapper");
+      if (
+        siblingWrapper &&
+        (rawEl.classList.contains("hidden") || window.getComputedStyle(rawEl).display === "none")
+      ) {
+        visualTarget =
+          siblingWrapper.querySelector(".ctu-searchable-trigger, button, input:not([type='hidden'])") ||
+          siblingWrapper;
+        anchor = siblingWrapper;
+      }
+    }
+
+    // Case 3: Hidden input for color pickers or hidden file input for drop zones
+    if (visualTarget === rawEl && rawEl.matches("input[type='hidden']")) {
+      const scope = rawEl.parentElement || document;
+      const pickerTrigger = scope.querySelector("#color-picker-trigger, #pctsv-color-picker-trigger, button");
+      if (pickerTrigger) {
+        visualTarget = pickerTrigger;
+        anchor = pickerTrigger;
+      }
+    } else if (
+      visualTarget === rawEl &&
+      rawEl.matches("input[type='file']") &&
+      (rawEl.classList.contains("hidden") || window.getComputedStyle(rawEl).display === "none")
+    ) {
+      const dropZone =
+        rawEl.closest("#drop-zone") ||
+        rawEl.parentElement?.querySelector("#drop-zone") ||
+        document.getElementById("drop-zone");
+      if (dropZone) {
+        visualTarget = dropZone;
+        anchor = dropZone;
+      }
+    }
+
+    // Avoid inserting inside tight .relative single-input icon wrappers (keeps eye/search icons centered)
+    if (
+      anchor === visualTarget &&
+      anchor.parentElement &&
+      anchor.parentElement.classList.contains("relative") &&
+      !anchor.parentElement.querySelector("label") &&
+      anchor.parentElement.querySelectorAll("input:not([type='hidden']), select, textarea").length <= 1
+    ) {
+      anchor = anchor.parentElement;
+    }
+
+    return { rawEl, visualTarget, anchor };
+  }
+
+  function findErrorNode(anchor, errorKey) {
+    if (!anchor) return null;
+    if (errorKey) {
+      const next = anchor.nextElementSibling;
+      if (next && next.classList.contains("ctu-field-error") && next.dataset.ctuErrorFor === errorKey) {
+        return next;
+      }
+      if (anchor.parentElement) {
+        const siblingMatch = Array.from(anchor.parentElement.children).find(
+          (child) => child.classList.contains("ctu-field-error") && child.dataset.ctuErrorFor === errorKey
+        );
+        if (siblingMatch) return siblingMatch;
+      }
+    }
+    const next = anchor.nextElementSibling;
+    return next && next.classList.contains("ctu-field-error") ? next : null;
+  }
+
+  window.clearFieldError = function clearFieldError(elOrId) {
+    const resolved = resolveFieldElements(elOrId);
+    if (!resolved) return;
+    const { rawEl, visualTarget, anchor } = resolved;
+    const errorKey = rawEl.id || visualTarget.id || "";
+
+    INVALID_BORDER_CLASSES.forEach((cls) => {
+      rawEl.classList.remove(cls);
+      visualTarget.classList.remove(cls);
+    });
+    rawEl.removeAttribute("aria-invalid");
+    visualTarget.removeAttribute("aria-invalid");
+
+    const errorNode = findErrorNode(anchor, errorKey);
+    if (errorNode) errorNode.remove();
+  };
+
+  window.setFieldError = function setFieldError(elOrId, message) {
+    ensureSharedUiStyles();
+    const resolved = resolveFieldElements(elOrId);
+    if (!resolved) return;
+    if (!message) {
+      window.clearFieldError(elOrId);
+      return;
+    }
+
+    const { rawEl, visualTarget, anchor } = resolved;
+    const errorKey = rawEl.id || visualTarget.id || `field-${Math.random().toString(36).slice(2, 8)}`;
+
+    INVALID_BORDER_CLASSES.forEach((cls) => visualTarget.classList.add(cls));
+    visualTarget.setAttribute("aria-invalid", "true");
+    if (rawEl !== visualTarget) {
+      rawEl.setAttribute("aria-invalid", "true");
+    }
+
+    let errorNode = findErrorNode(anchor, errorKey);
+    if (!errorNode) {
+      errorNode = document.createElement("p");
+      errorNode.className = "ctu-field-error mt-1 text-xs font-medium text-rose-600 dark:text-rose-400";
+      errorNode.setAttribute("role", "alert");
+      errorNode.dataset.ctuErrorFor = errorKey;
+      anchor.insertAdjacentElement("afterend", errorNode);
+    }
+    errorNode.textContent = String(message);
+
+    // Auto-clear once user edits or selects a new value
+    const bindAutoClear = (target) => {
+      if (!target || target.dataset.ctuErrorBound === "1") return;
+      target.dataset.ctuErrorBound = "1";
+      const clearHandler = () => window.clearFieldError(rawEl);
+      target.addEventListener("input", clearHandler);
+      target.addEventListener("change", clearHandler);
+    };
+    bindAutoClear(rawEl);
+    if (visualTarget !== rawEl) {
+      bindAutoClear(visualTarget);
+    }
+  };
+
+  window.clearFormErrors = function clearFormErrors(formEl) {
+    const container =
+      typeof formEl === "string"
+        ? document.getElementById(formEl) || document.querySelector(formEl)
+        : formEl instanceof HTMLElement
+          ? formEl
+          : null;
+    if (!container) return;
+
+    container.querySelectorAll(".ctu-field-invalid").forEach((el) => {
+      INVALID_BORDER_CLASSES.forEach((cls) => el.classList.remove(cls));
+      el.removeAttribute("aria-invalid");
+    });
+    container.querySelectorAll("[aria-invalid='true']").forEach((el) => {
+      el.removeAttribute("aria-invalid");
+    });
+    container.querySelectorAll(".ctu-field-error").forEach((el) => el.remove());
+  };
+})();
+
 // Khởi tạo & đồng bộ Theme từ localStorage để đảm bảo giao diện luôn giữ đúng màu chủ đạo
 (function initGlobalTheme() {
   try {

@@ -448,22 +448,22 @@
             </p>
           </div>
 
-          <form onsubmit="event.preventDefault(); window.location.href='login.html';" class="space-y-4">
+          <form id="register-form" novalidate class="space-y-4">
             
             <!-- Họ và tên -->
             <div>
-              <label class="block text-xs font-semibold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
+              <label for="register-fullname" class="block text-xs font-semibold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
                 Họ và tên
               </label>
-              <input type="text" required placeholder="Nguyễn Văn A" class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60">
+              <input id="register-fullname" type="text" required placeholder="Nguyễn Văn A" class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60">
             </div>
 
             <!-- Mã số Sinh viên / Email trường -->
             <div>
-              <label class="block text-xs font-semibold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
+              <label for="register-account" class="block text-xs font-semibold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
                 Mã số Sinh viên / Email trường
               </label>
-              <input type="text" required placeholder="Mã số SV hoặc @sv.edu.vn" class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60">
+              <input id="register-account" type="text" required placeholder="Mã số SV hoặc @sv.edu.vn" class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60">
             </div>
 
             <!-- Mật khẩu -->
@@ -545,6 +545,92 @@
       </div>
     </div>
   </footer>
+
+  <script src="../js/components.js"></script>
+  <script>
+    (function initRegisterForm() {
+      const form = document.getElementById("register-form");
+      if (!form) return;
+
+      const fullnameInput = document.getElementById("register-fullname");
+      const accountInput = document.getElementById("register-account");
+      const passwordInput = document.getElementById("register-password");
+      const confirmInput = document.getElementById("register-confirm-password");
+
+      const MSSV_REGEX = /^[A-Za-z]{1,4}\d{3,10}$/;
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (passwordInput && confirmInput) {
+        passwordInput.addEventListener("input", () => {
+          if (confirmInput.value && confirmInput.value === passwordInput.value) {
+            window.clearFieldError?.(confirmInput);
+          }
+        });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        window.clearFormErrors?.(form);
+
+        const fullname = fullnameInput?.value.trim() || "";
+        const account = accountInput?.value.trim() || "";
+        const password = passwordInput?.value || "";
+        const confirmPassword = confirmInput?.value || "";
+
+        let firstInvalid = null;
+
+        if (!fullname) {
+          window.setFieldError?.(fullnameInput, "Vui lòng nhập họ và tên.");
+          if (!firstInvalid) firstInvalid = fullnameInput;
+        } else if (fullname.length < 2) {
+          window.setFieldError?.(fullnameInput, "Họ và tên phải có ít nhất 2 ký tự.");
+          if (!firstInvalid) firstInvalid = fullnameInput;
+        }
+
+        if (!account) {
+          window.setFieldError?.(accountInput, "Vui lòng nhập Mã số sinh viên hoặc email trường.");
+          if (!firstInvalid) firstInvalid = accountInput;
+        } else if (!MSSV_REGEX.test(account) && !EMAIL_REGEX.test(account)) {
+          window.setFieldError?.(
+            accountInput,
+            "Vui lòng nhập đúng Mã số sinh viên (vd: B2404991) hoặc email hợp lệ."
+          );
+          if (!firstInvalid) firstInvalid = accountInput;
+        }
+
+        if (!password) {
+          window.setFieldError?.(passwordInput, "Vui lòng nhập mật khẩu.");
+          if (!firstInvalid) firstInvalid = passwordInput;
+        } else if (password.length < 8) {
+          window.setFieldError?.(passwordInput, "Mật khẩu phải có ít nhất 8 ký tự.");
+          if (!firstInvalid) firstInvalid = passwordInput;
+        }
+
+        if (!confirmPassword) {
+          window.setFieldError?.(confirmInput, "Vui lòng nhập lại mật khẩu xác nhận.");
+          if (!firstInvalid) firstInvalid = confirmInput;
+        } else if (password !== confirmPassword) {
+          window.setFieldError?.(confirmInput, "Mật khẩu xác nhận không khớp.");
+          if (!firstInvalid) firstInvalid = confirmInput;
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Đăng ký thành công",
+            message: "Thông tin đăng ký hợp lệ. Vui lòng đăng nhập bằng tài khoản CTU của bạn để tiếp tục.",
+            type: "success",
+            confirmText: "Đến trang đăng nhập"
+          });
+        }
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
 
 </body>
 </html>

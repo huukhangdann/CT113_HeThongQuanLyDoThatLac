@@ -1,10 +1,9 @@
-const path = require('path');
 const { saveRecord, deleteRecord } = require('../../database/engine/write');
 const foundItemSearchService = require('./foundItemSearchService');
 const { isAdmin } = require('../utils/adminToken');
 const { getLostLocation } = require('../utils/lostItemLocation');
+const { getRecordsDir, createError, findRecord, findUserById } = require('../utils/dbHelpers');
 
-const dataFolderPath = path.join(__dirname, '../../database/records');
 const normalizeText = value => String(value || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -22,17 +21,6 @@ const STATUS_TO_ID = {
 const ID_TO_STATUS = Object.fromEntries(
     Object.entries(STATUS_TO_ID).map(([status, id]) => [id, status])
 );
-
-const createError = (message, statusCode = 400) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    return error;
-};
-
-const findRecord = (records, id, idField) => {
-    const table = records || {};
-    return table[id] || Object.values(table).find(record => String(record[idField] || '') === String(id)) || null;
-};
 
 const formatDate = timestamp => {
     const value = Number(timestamp);
@@ -55,7 +43,7 @@ const getFoundPosts = db => {
             sort: 'newest',
             page: String(page),
             pageSize: '50'
-        });
+        }, Date.now(), { includeAllStatuses: true });
         items.push(...result.items);
         totalPages = result.totalPages;
         page += 1;
@@ -72,7 +60,7 @@ const getFoundPosts = db => {
             type: 'found',
             reporterName: item.posterName || 'Người dùng',
             reporterId: record?.ND_id || '',
-            isPctsv: item.statusId === 'TT_02' || isAdmin(findRecord(db.NguoiDung, record?.ND_id, 'ND_id')),
+            isPctsv: item.statusId === 'TT_02' || isAdmin(findUserById(db, record?.ND_id)),
             location: item.location,
             buildingId: item.buildingId,
             floorId: item.floorId,
@@ -101,7 +89,7 @@ const extractLossField = (description, label, nextLabels) => {
 };
 
 const getLostPosts = db => Object.values(db.BaoMat || {}).map(record => {
-    const user = findRecord(db.NguoiDung, record.ND_id, 'ND_id');
+    const user = findUserById(db, record.ND_id);
     const category = findRecord(db.LoaiDo, record.LD_id, 'LD_id');
     const description = String(record.BM_MoTa || '');
     const location = String(
@@ -151,13 +139,8 @@ const getLostPosts = db => Object.values(db.BaoMat || {}).map(record => {
 exports.listPosts = db => {
     if (!db?.BaoNhat || !db?.BaoMat) throw createError('Cơ sở dữ liệu bài đăng chưa sẵn sàng.', 500);
     return [...getFoundPosts(db), ...getLostPosts(db)]
-        .sort((left, right) => {
-            const leftRecord = findPostRecord(db, left.id)?.record || {};
-            const rightRecord = findPostRecord(db, right.id)?.record || {};
-            const leftTime = left.type === 'found' ? leftRecord.BN_ThoiGianDang : leftRecord.BM_ThoiGianDang;
-            const rightTime = right.type === 'found' ? rightRecord.BN_ThoiGianDang : rightRecord.BM_ThoiGianDang;
-            return Number(rightTime || 0) - Number(leftTime || 0);
-        });
+        .sort((left, right) => Number(right.postedAt || 0) - Number(left.postedAt || 0))
+        .map((post, idx) => ({ ...post, stt: idx + 1 }));
 };
 
 exports.getMetadata = db => {
@@ -319,6 +302,7 @@ exports.createAccount = (db, body) => {
         ND_DonVi: dept || 'Trường Đại học Cần Thơ',
         VT_id: 'VT01'
     };
+    const dataFolderPath = getRecordsDir(db);
     if (!saveRecord(dataFolderPath, 'NguoiDung', code, user, db)) {
         throw createError('Không thể lưu tài khoản mới.', 500);
     }
@@ -393,6 +377,7 @@ exports.updatePostStatus = (db, id, status, reason = '') => {
         }
     }
 
+    const dataFolderPath = getRecordsDir(db);
     if (!saveRecord(dataFolderPath, target.table, record[target.idField], record, db)) {
         throw createError('Không thể lưu trạng thái bài đăng.', 500);
     }
@@ -400,6 +385,7 @@ exports.updatePostStatus = (db, id, status, reason = '') => {
 };
 
 const deleteMany = (db, tableName, shouldDelete) => {
+    const dataFolderPath = getRecordsDir(db);
     Object.entries(db[tableName] || {}).forEach(([recordId, record]) => {
         if (shouldDelete(record, recordId)
             && !deleteRecord(dataFolderPath, tableName, recordId, db)) {
@@ -409,6 +395,7 @@ const deleteMany = (db, tableName, shouldDelete) => {
 };
 
 exports.deletePost = (db, id) => {
+    const dataFolderPath = getRecordsDir(db);
     const target = findPostRecord(db, id);
     if (!target) throw createError('Không tìm thấy bài đăng.', 404);
 

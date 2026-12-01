@@ -258,8 +258,18 @@
           </h2>
         </div>
 
+        <!-- Thông báo chặn tự xác minh / bài đăng đã đóng -->
+        <div id="claimBlockedBanner"
+          class="hidden mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2.5 text-xs">
+          <span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5">block</span>
+          <div class="space-y-1">
+            <p id="claimBlockedTitle" class="font-bold text-sm text-amber-950">Không thể gửi yêu cầu xác minh</p>
+            <p id="claimBlockedMessage" class="leading-relaxed text-amber-900"></p>
+          </div>
+        </div>
+
         <!-- FORM CHÍNH -->
-        <form onsubmit="event.preventDefault(); handleSubmitClaim();"
+        <form id="claimForm" novalidate onsubmit="event.preventDefault(); handleSubmitClaim();"
           class="space-y-5 flex-1 flex flex-col justify-between">
           <div class="space-y-5">
 
@@ -278,26 +288,26 @@
 
             <!-- Input 1: Câu trả lời -->
             <div>
-              <label class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
+              <label for="answerInput" class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
                 Câu trả lời của bạn <span class="text-rose-600">*</span>
               </label>
               <div class="relative">
                 <input type="text" required id="answerInput"
                   placeholder="Nhập chính xác mã số sinh viên... (VD: B2105432)"
                   class="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60 font-medium">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#797675]">
+                <div class="absolute top-0 left-0 h-[42px] pl-3 flex items-center pointer-events-none text-[#797675]">
                   <span class="material-symbols-outlined text-lg">badge</span>
                 </div>
               </div>
             </div>
 
-            <!-- Textarea 2: Lời nhắn & Số điện thoại / Zalo -->
+            <!-- Textarea 2: Lời nhắn -->
             <div>
-              <label class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
-                Lời nhắn<span class="text-rose-600">*</span>
+              <label for="messageInput" class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
+                Lời nhắn <span class="text-rose-600">*</span>
               </label>
-              <textarea required id="messageInput" rows="4"
-                placeholder="Nhập lời nhắn"
+              <textarea required id="messageInput" rows="4" maxlength="300"
+                placeholder="Nhập lời nhắn và mô tả thêm đặc điểm nhận dạng nếu có..."
                 class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60 resize-none leading-relaxed"></textarea>
               <div class="mt-1 flex items-center justify-between text-[11px] text-[#797675]">
                 <span>Mô tả thêm đặc điểm nếu có</span>
@@ -305,13 +315,13 @@
               </div>
             </div>
 
-             <div>
-              <label class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
-                Số điện thoại / Zalo <span class="text-rose-600">*</span>
+            <div>
+              <label for="phoneNumberInput" class="block text-xs font-bold text-[#1b1c1c] uppercase tracking-wider mb-1.5">
+                Số điện thoại / Email liên hệ <span class="text-rose-600">*</span>
               </label>
-              <input required id="phoneNumberInput" rows="1"
-                placeholder="Nhập lời nhắn và phương thức liên lạc để người nhặt đối chiếu... (VD: Em tên Nguyễn Văn An, SĐT: 0912 345 678, em có thể nhận lại đồ tại sảnh C1 hoặc văn phòng PCTSV...)"
-                class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60 resize-none leading-relaxed"></textarea>
+              <input type="text" required id="phoneNumberInput"
+                placeholder="Nhập số điện thoại (10-11 số) hoặc Email CTU liên hệ..."
+                class="w-full px-4 py-2.5 rounded-lg text-sm bg-[#fcf9f8] text-[#1b1c1c] border border-[#e7e1df] focus:border-[#35483d] focus:ring-2 focus:ring-[#35483d]/15 focus:bg-white transition-all outline-none placeholder:text-[#797675]/60 leading-relaxed" />
             </div>
 
             <!-- Box Tải ảnh: Ảnh chứng minh (Tùy chọn) -->
@@ -488,14 +498,25 @@
 
     function handleSelectedFile(file) {
       if (!file || !file.type.startsWith('image/')) {
-        showErrorPopup('Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, JPEG).', 'Định dạng không hợp lệ');
+        if (proofFileInput) proofFileInput.value = '';
+        if (uploadPreview) uploadPreview.classList.add('hidden');
+        if (previewImg) previewImg.src = '';
+        const msg = 'Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, JPEG).';
+        window.setFieldError?.('dropZoneProof', msg);
+        window.showAlertModal?.({ title: 'Định dạng không hợp lệ', message: msg, type: 'error' });
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        showErrorPopup('Dung lượng tệp vượt quá giới hạn 5MB.', 'Tệp quá lớn');
+        if (proofFileInput) proofFileInput.value = '';
+        if (uploadPreview) uploadPreview.classList.add('hidden');
+        if (previewImg) previewImg.src = '';
+        const msg = 'Dung lượng tệp vượt quá giới hạn 5MB.';
+        window.setFieldError?.('dropZoneProof', msg);
+        window.showAlertModal?.({ title: 'Tệp quá lớn', message: msg, type: 'error' });
         return;
       }
 
+      window.clearFieldError?.('dropZoneProof');
       const reader = new FileReader();
       reader.onload = function (e) {
         if (previewImg) previewImg.src = e.target.result;
@@ -507,7 +528,10 @@
     }
 
     if (dropZoneProof && proofFileInput) {
-      dropZoneProof.addEventListener('click', () => proofFileInput.click());
+      dropZoneProof.addEventListener('click', () => {
+        if (claimBlockInfo) return;
+        proofFileInput.click();
+      });
 
       proofFileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -520,6 +544,7 @@
         dropZoneProof.addEventListener(name, (e) => {
           e.preventDefault();
           e.stopPropagation();
+          if (claimBlockInfo) return;
           dropZoneProof.classList.add('border-[#35483d]', 'bg-white', 'scale-[1.01]');
         });
       });
@@ -533,8 +558,14 @@
       });
 
       dropZoneProof.addEventListener('drop', (e) => {
+        if (claimBlockInfo) return;
         const dt = e.dataTransfer;
         if (dt && dt.files && dt.files[0]) {
+          try {
+            const transfer = new DataTransfer();
+            transfer.items.add(dt.files[0]);
+            proofFileInput.files = transfer.files;
+          } catch {}
           handleSelectedFile(dt.files[0]);
         }
       });
@@ -545,61 +576,158 @@
         proofFileInput.value = '';
         uploadPreview.classList.add('hidden');
         if (previewImg) previewImg.src = '';
+        window.clearFieldError?.('dropZoneProof');
       });
+    }
+
+    let claimBlockInfo = null;
+    let autoFilledContactValue = '';
+
+    function applyClaimBlockedState(title, message) {
+      claimBlockInfo = { title, message };
+      const banner = document.getElementById('claimBlockedBanner');
+      const titleEl = document.getElementById('claimBlockedTitle');
+      const messageEl = document.getElementById('claimBlockedMessage');
+      if (titleEl) titleEl.textContent = title;
+      if (messageEl) messageEl.textContent = message;
+      if (banner) banner.classList.remove('hidden');
+
+      ['answerInput', 'messageInput', 'phoneNumberInput', 'proofFileInput', 'submitBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = true;
+      });
+      const submitBtnEl = document.getElementById('submitBtn');
+      if (submitBtnEl) {
+        submitBtnEl.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+      if (dropZoneProof) {
+        dropZoneProof.classList.add('opacity-60', 'pointer-events-none', 'cursor-not-allowed');
+      }
+    }
+
+    function autoFillContactInput(user) {
+      const phoneNumberInput = document.getElementById('phoneNumberInput');
+      if (!phoneNumberInput || !user) return;
+      const contactValue = String(user.ND_SDT || user.ND_email || '').trim();
+      if (!contactValue) return;
+      const currentVal = phoneNumberInput.value.trim();
+      if (!currentVal || currentVal === autoFilledContactValue) {
+        phoneNumberInput.value = contactValue;
+        autoFilledContactValue = contactValue;
+      }
+    }
+
+    async function refreshUserProfileForClaim(ndId) {
+      if (!ndId) return;
+      try {
+        const response = await fetch(`http://localhost:3000/api/auth/profile?ndId=${encodeURIComponent(ndId)}`);
+        if (!response.ok) return;
+        const result = await response.json();
+        if (result?.success && result.user && typeof result.user === 'object') {
+          const existing = window.getCurrentUser?.() || {};
+          const mergedUser = { ...existing, ...result.user };
+          localStorage.setItem('currentUser', JSON.stringify(mergedUser));
+          autoFillContactInput(mergedUser);
+        }
+      } catch (error) {
+        console.warn('[Claim] Không thể làm mới hồ sơ người dùng:', error);
+      }
     }
 
     // Submit form và popup
     async function handleSubmitClaim() {
+      const claimForm = document.getElementById('claimForm');
       const submitBtn = document.getElementById('submitBtn');
       const answerInput = document.getElementById('answerInput');
-      const messageInput = document.getElementById('messageInput');
+      const messageInputEl = document.getElementById('messageInput');
       const phoneNumberInput = document.getElementById('phoneNumberInput');
-      const proofFileInput = document.getElementById('proofFileInput');
+      const proofFileInputEl = document.getElementById('proofFileInput');
 
-      const answer = answerInput ? answerInput.value.trim() : '';
-      const message = messageInput ? messageInput.value.trim() : '';
-      const phone = phoneNumberInput ? phoneNumberInput.value.trim() : '';
+      window.clearFormErrors?.(claimForm);
 
-      if (!answer) {
-        alert('Vui lòng nhập câu trả lời cho câu hỏi xác minh quyền sở hữu.');
-        if (answerInput) answerInput.focus();
+      if (claimBlockInfo) {
+        await window.showAlertModal?.({
+          title: claimBlockInfo.title,
+          message: claimBlockInfo.message,
+          type: 'warning'
+        });
         return;
       }
 
-      if (!phone) {
-        alert('Vui lòng nhập số điện thoại hoặc Zalo liên hệ.');
-        if (phoneNumberInput) phoneNumberInput.focus();
+      const ndId = window.getCurrentUserId?.() || '';
+      if (!ndId) {
+        await window.showAlertModal?.({
+          title: 'Chưa đăng nhập',
+          message: 'Vui lòng đăng nhập tài khoản trước khi gửi yêu cầu xác minh.',
+          type: 'warning'
+        });
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const answer = answerInput ? answerInput.value.trim() : '';
+      const message = messageInputEl ? messageInputEl.value.trim() : '';
+      const contactRaw = phoneNumberInput ? phoneNumberInput.value.trim() : '';
+      const digitsOnly = contactRaw.replace(/\s+/g, '');
+      const isValidPhone = /^[0-9]{10,11}$/.test(digitsOnly);
+      const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactRaw);
+
+      let firstInvalidEl = null;
+
+      if (!answer) {
+        window.setFieldError?.('answerInput', 'Vui lòng nhập câu trả lời cho câu hỏi xác minh quyền sở hữu.');
+        if (!firstInvalidEl) firstInvalidEl = answerInput;
+      }
+
+      if (!message) {
+        window.setFieldError?.('messageInput', 'Vui lòng nhập lời nhắn để người nhặt đối chiếu.');
+        if (!firstInvalidEl) firstInvalidEl = messageInputEl;
+      } else if (message.length > 300) {
+        window.setFieldError?.('messageInput', 'Lời nhắn không được vượt quá 300 ký tự.');
+        if (!firstInvalidEl) firstInvalidEl = messageInputEl;
+      }
+
+      if (!contactRaw) {
+        window.setFieldError?.('phoneNumberInput', 'Vui lòng nhập số điện thoại (10-11 số) hoặc Email liên hệ.');
+        if (!firstInvalidEl) firstInvalidEl = phoneNumberInput;
+      } else if (!isValidPhone && !isValidEmail) {
+        window.setFieldError?.('phoneNumberInput', 'Vui lòng nhập số điện thoại hợp lệ (10-11 chữ số) hoặc Email hợp lệ.');
+        if (!firstInvalidEl) firstInvalidEl = phoneNumberInput;
+      }
+
+      const selectedFile = proofFileInputEl?.files?.[0] || null;
+      if (selectedFile) {
+        if (!selectedFile.type.startsWith('image/')) {
+          window.setFieldError?.('dropZoneProof', 'Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, JPEG).');
+          if (!firstInvalidEl) firstInvalidEl = dropZoneProof;
+        } else if (selectedFile.size > 5 * 1024 * 1024) {
+          window.setFieldError?.('dropZoneProof', 'Dung lượng tệp vượt quá giới hạn 5MB.');
+          if (!firstInvalidEl) firstInvalidEl = dropZoneProof;
+        }
+      }
+
+      if (firstInvalidEl) {
+        firstInvalidEl.focus?.();
         return;
       }
 
       const urlParams = new URLSearchParams(window.location.search);
       const rawItemId = urlParams.get('id') || 'BN_001';
       const cleanBnId = rawItemId.startsWith('find-') ? rawItemId.slice(5) : rawItemId;
-
-      // Lấy thông tin người gửi yêu cầu từ localStorage
-      let ndId = '';
-      try {
-        const currentUserStr = localStorage.getItem('currentUser');
-        if (currentUserStr) {
-          const currentUser = JSON.parse(currentUserStr);
-          ndId = currentUser.ND_id || '';
-        }
-        if (!ndId) {
-          ndId = localStorage.getItem('ctu_user_id') || 'B2405015';
-        }
-      } catch (e) {
-        ndId = 'B2405015';
-      }
+      const bmIdParam = (urlParams.get('bmId') || '').trim();
 
       const formData = new FormData();
       formData.append('bnId', cleanBnId);
       formData.append('answer', answer);
       formData.append('message', message);
-      formData.append('phoneNumber', phone);
+      formData.append('phoneNumber', isValidPhone ? digitsOnly : contactRaw);
       formData.append('ndId', ndId);
+      if (bmIdParam) {
+        formData.append('bmId', bmIdParam);
+      }
 
-      if (proofFileInput && proofFileInput.files && proofFileInput.files[0]) {
-        formData.append('proofImage', proofFileInput.files[0]);
+      if (selectedFile) {
+        formData.append('proofImage', selectedFile);
       }
 
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
@@ -620,19 +748,32 @@
           body: formData
         });
 
-        const result = await response.json();
+        let result = {};
+        try {
+          result = await response.json();
+        } catch {
+          result = {};
+        }
 
         if (response.ok && result.success) {
           document.getElementById('successModal').classList.remove('hidden');
         } else {
-          alert(result.message || 'Không thể gửi yêu cầu xác minh. Vui lòng thử lại!');
+          await window.showAlertModal?.({
+            title: 'Không thể gửi yêu cầu',
+            message: result.message || 'Không thể gửi yêu cầu xác minh. Vui lòng thử lại!',
+            type: 'error'
+          });
         }
       } catch (error) {
         console.error('[Submit Claim Error]:', error);
-        alert('Lỗi kết nối tới máy chủ! Vui lòng kiểm tra server backend và thử lại.');
+        await window.showAlertModal?.({
+          title: 'Lỗi kết nối',
+          message: 'Lỗi kết nối tới máy chủ! Vui lòng kiểm tra server backend và thử lại.',
+          type: 'error'
+        });
       } finally {
         if (submitBtn) {
-          submitBtn.disabled = false;
+          submitBtn.disabled = Boolean(claimBlockInfo);
           submitBtn.innerHTML = originalBtnHtml;
         }
       }
@@ -640,7 +781,7 @@
 
     function closeSuccessModal() {
       document.getElementById('successModal').classList.add('hidden');
-      window.location.href = 'requests.html';
+      window.location.href = 'notifications.html';
     }
 
     // Render dữ liệu động từ URL params (?id=...&from=...)
@@ -648,6 +789,11 @@
       const urlParams = new URLSearchParams(window.location.search);
       const itemId = urlParams.get('id') || 'match-default';
       const fromPage = urlParams.get('from') || '';
+      const viewerNdId = window.getCurrentUserId?.() || '';
+
+      // Auto-fill SĐT/Email từ tài khoản hiện tại trước, sau đó đồng bộ mới nhất từ backend
+      autoFillContactInput(window.getCurrentUser?.());
+      const profileRefreshPromise = refreshUserProfileForClaim(viewerNdId);
 
       // 1. Cập nhật nút quay lại (breadcrumb)
       const backBtn = document.getElementById('backBtn');
@@ -681,8 +827,15 @@
       if (cleanItemId.startsWith('BN_')) {
         const foundItemId = cleanItemId;
         try {
-          const response = await fetch(`http://localhost:3000/api/found/${encodeURIComponent(foundItemId)}`);
-          const result = await response.json();
+          const detailUrl = new URL(`http://localhost:3000/api/found/${encodeURIComponent(foundItemId)}`);
+          if (viewerNdId) detailUrl.searchParams.set('viewerNdId', viewerNdId);
+          const response = await fetch(detailUrl.href);
+          let result = {};
+          try {
+            result = await response.json();
+          } catch {
+            result = {};
+          }
           if (!response.ok || !result.success || !result.item) {
             throw new Error(result.message || 'Không thể tải bài đăng.');
           }
@@ -696,6 +849,9 @@
             time: result.item.foundAt ? new Date(result.item.foundAt).toLocaleString('vi-VN') : '',
             storage: result.item.storage,
             status: result.item.status,
+            statusId: result.item.statusId || '',
+            ownerId: result.item.ownerId || result.item.ND_id || '',
+            isOwnPost: Boolean(result.item.isOwnPost),
             mainPhoto: photoUrl,
             thumbnails: (result.item.imageUrls || (photoUrl ? [result.item.imageUrl] : []))
               .filter(Boolean)
@@ -710,7 +866,12 @@
           }
         } catch (error) {
           console.error('[Found Item Detail] Không thể tải bài đăng:', error);
-          alert(error.message || 'Không thể tải thông tin bài đăng.');
+          await profileRefreshPromise;
+          await window.showAlertModal?.({
+            title: 'Không thể tải bài đăng',
+            message: error.message || 'Không thể tải thông tin bài đăng.',
+            type: 'error'
+          });
           return;
         }
       } else {
@@ -803,6 +964,36 @@
       // Cập nhật placeholder câu trả lời
       const answerInput = document.getElementById('answerInput');
       if (answerInput && item.answerPlaceholder) answerInput.placeholder = item.answerPlaceholder;
+
+      // Chặn tự gửi yêu cầu cho bài của mình hoặc bài đã đóng / đang xác minh / đã trao trả
+      const isOwnPost = Boolean(item.isOwnPost) || Boolean(viewerNdId && item.ownerId && String(item.ownerId) === String(viewerNdId));
+      const closedMessages = {
+        TT_03: {
+          title: 'Bài đăng đang trong quá trình xác minh',
+          message: 'Món đồ này hiện đã có người được chấp nhận xác minh và đang hẹn trao trả.'
+        },
+        TT_04: {
+          title: 'Món đồ đã được trao trả',
+          message: 'Món đồ này đã được hoàn tất trao trả cho chủ nhân và không còn nhận yêu cầu xác minh.'
+        },
+        TT_05: {
+          title: 'Bài đăng đã bị ẩn hoặc quá hạn',
+          message: 'Bài đăng này đã được ẩn hoặc hết thời hạn lưu giữ nên không thể gửi yêu cầu xác minh.'
+        }
+      };
+
+      if (isOwnPost) {
+        const title = 'Không thể tự xác minh bài đăng của bạn';
+        const message = 'Đây là bài đăng báo nhặt đồ do chính bạn tạo. Bạn không thể gửi yêu cầu xác minh nhận lại cho bài đăng của mình.';
+        applyClaimBlockedState(title, message);
+        await window.showAlertModal?.({ title, message, type: 'warning' });
+      } else if (item.statusId && closedMessages[item.statusId]) {
+        const { title, message } = closedMessages[item.statusId];
+        applyClaimBlockedState(title, message);
+        await window.showAlertModal?.({ title, message, type: 'warning' });
+      }
+
+      await profileRefreshPromise;
     });
   </script>
 
@@ -833,7 +1024,7 @@
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-[#1b1c1c] dark:text-stone-200 mb-1.5">Lý do báo cáo <span
+          <label for="report-reason-select" class="block font-bold text-[#1b1c1c] dark:text-stone-200 mb-1.5">Lý do báo cáo <span
               class="text-rose-600">*</span></label>
           <select id="report-reason-select" onchange="toggleCustomReportReason(this.value)"
             class="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-[#1b1c1c] dark:text-white focus:outline-none focus:border-[#35483d] dark:focus:border-emerald-500 font-medium">
@@ -847,7 +1038,7 @@
         </div>
 
         <div id="report-custom-reason-container" class="hidden space-y-1.5">
-          <label class="block font-bold text-[#1b1c1c] dark:text-stone-200">Mô tả lý do khác <span
+          <label for="report-custom-reason-input" class="block font-bold text-[#1b1c1c] dark:text-stone-200">Mô tả lý do khác <span
               class="text-rose-600">*</span></label>
           <textarea id="report-custom-reason-input" rows="3"
             placeholder="Nhập lý do chi tiết để ban quản trị đối chiếu..."
@@ -871,32 +1062,47 @@
 
   <script>
     function openReportModal() {
-      document.getElementById("modal-report-post").classList.remove("hidden");
+      const modal = document.getElementById("modal-report-post");
+      window.clearFormErrors?.(modal);
+      modal?.classList.remove("hidden");
     }
     function closeReportModal() {
-      document.getElementById("modal-report-post").classList.add("hidden");
-      document.getElementById("report-reason-select").value = "";
-      document.getElementById("report-custom-reason-container").classList.add("hidden");
-      document.getElementById("report-custom-reason-input").value = "";
+      const modal = document.getElementById("modal-report-post");
+      modal?.classList.add("hidden");
+      window.clearFormErrors?.(modal);
+      const reasonSelect = document.getElementById("report-reason-select");
+      if (reasonSelect) reasonSelect.value = "";
+      document.getElementById("report-custom-reason-container")?.classList.add("hidden");
+      const customInput = document.getElementById("report-custom-reason-input");
+      if (customInput) customInput.value = "";
     }
     function toggleCustomReportReason(val) {
+      window.clearFieldError?.("report-reason-select");
       const container = document.getElementById("report-custom-reason-container");
       if (val === "other") {
-        container.classList.remove("hidden");
+        container?.classList.remove("hidden");
       } else {
-        container.classList.add("hidden");
+        container?.classList.add("hidden");
+        window.clearFieldError?.("report-custom-reason-input");
       }
     }
     function submitReportPost() {
-      const reasonVal = document.getElementById("report-reason-select").value;
+      const modal = document.getElementById("modal-report-post");
+      window.clearFormErrors?.(modal);
+      const reasonSelect = document.getElementById("report-reason-select");
+      const customInput = document.getElementById("report-custom-reason-input");
+      const reasonVal = reasonSelect ? reasonSelect.value : "";
+
       if (!reasonVal) {
-        showErrorPopup("Vui lòng chọn lý do báo cáo vi phạm.", "Thiếu thông tin");
+        window.setFieldError?.("report-reason-select", "Vui lòng chọn lý do báo cáo vi phạm.");
+        reasonSelect?.focus();
         return;
       }
       if (reasonVal === "other") {
-        const customText = document.getElementById("report-custom-reason-input").value.trim();
+        const customText = customInput ? customInput.value.trim() : "";
         if (!customText) {
-          showErrorPopup("Vui lòng nhập mô tả chi tiết lý do báo cáo.", "Thiếu thông tin");
+          window.setFieldError?.("report-custom-reason-input", "Vui lòng nhập mô tả chi tiết lý do báo cáo.");
+          customInput?.focus();
           return;
         }
       }

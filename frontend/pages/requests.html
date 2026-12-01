@@ -95,7 +95,7 @@
     </div>
 
     <!-- Cards Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
+    <section id="holding-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
       <!-- Card 1: Ví da nam màu nâu -->
       <article
         class="relative bg-white rounded-2xl border border-[#E6E4DE] shadow-sm overflow-hidden h-full flex flex-col justify-between hover:shadow-md transition-shadow cursor-pointer"
@@ -551,50 +551,7 @@
     </div>
 
     <section id="in-progress-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
-      <!-- Card đang xử lý 1 (Bên người nhặt) -->
-      <article id="req-inprog-1" class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#e7e1df] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-all duration-300 ease-out">
-        <div>
-          <!-- Banner Top -->
-          <div class="relative h-32 w-full overflow-hidden bg-stone-800">
-            <img class="w-full h-full object-cover" alt="Thẻ sinh viên CTU"
-              src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-          <!-- Avatar & Body -->
-          <div class="px-5 pb-4">
-            <div class="w-12 h-12 rounded-full border-2 border-white dark:border-stone-800 bg-[#f6f3f2] dark:bg-stone-800 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-[#1f3227] dark:text-emerald-400 relative">
-              <span class="material-symbols-outlined text-xl">handshake</span>
-            </div>
-            <div class="mt-3 space-y-2">
-              <h3 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">
-                Bình giữ nhiệt Lock&Lock 500ml màu xanh
-              </h3>
-              <p class="text-xs text-[#797675] dark:text-stone-400">
-                <strong class="text-[#1b1c1c] dark:text-stone-200">Chủ sở hữu:</strong> Lê Văn C (B2109876) • SĐT: 0945 678 123
-              </p>
-              <div class="flex items-center gap-2 text-xs text-[#4a4746] dark:text-stone-300 bg-stone-50 dark:bg-stone-800/60 px-3 py-2 rounded-lg border border-stone-200/70 dark:border-stone-700/60">
-                <span class="material-symbols-outlined text-stone-500 text-[18px]">schedule</span>
-                <span>Hẹn gặp lúc 16:30 chiều nay tại Sảnh C1 Tầng 1</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Nút hành động 2 bên -->
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="p-4 flex items-center justify-between gap-2.5">
-            <button type="button" onclick="openCancelHandoverModal('req-inprog-1', 'Bình giữ nhiệt Lock&Lock 500ml màu xanh')" class="px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-[#4a4746] dark:text-stone-300 transition-colors flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-[16px]">close</span>
-              <span>Hủy</span>
-            </button>
-            <button type="button" onclick="confirmHandoverSuccess('req-inprog-1', 'Bình giữ nhiệt Lock&Lock 500ml màu xanh', 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80')" class="flex-1 px-4 py-2.5 rounded-xl bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-[16px]">verified</span>
-              <span>Xác nhận</span>
-            </button>
-          </div>
-        </div>
-      </article>
+      <div class="col-span-full p-6 text-center text-xs text-[#777771]">Đang tải danh sách món đồ đang xử lý...</div>
     </section>
 
     <!-- =========================================================================
@@ -612,7 +569,7 @@
       </div>
     </div>
 
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
+    <section id="completed-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
       <!-- Card Thành công 1: Chìa khóa xe Honda -->
       <article
         class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out">
@@ -806,7 +763,7 @@
       </div>
     </div>
 
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
+    <section id="expired-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
       <!-- Card Quá hạn 1: Dù che mưa mini (Làm xám, KHÔNG hiện ô đỏ góc trên, nút Đăng lại) -->
       <article
         class="relative bg-[#fbf9f8] rounded-2xl border border-[#d8d4d1] shadow-none overflow-hidden h-full flex flex-col justify-between grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
@@ -1012,173 +969,147 @@
   <script>
     let currentCancellingCardId = null;
 
-    function openCancelHandoverModal(cardId, itemTitle) {
-      currentCancellingCardId = cardId;
-      document.getElementById("modal-cancel-handover").classList.remove("hidden");
+    function openCancelHandoverModal(cardId, itemTitle, bnId) {
+      currentCancellingCardId = cardId || null;
+      if (bnId) {
+        window.pendingCancelBnId = bnId;
+      }
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        if (typeof window.clearFormErrors === "function") {
+          window.clearFormErrors(modal);
+        }
+        modal.classList.remove("hidden");
+      }
     }
+
     function closeCancelHandoverModal() {
-      document.getElementById("modal-cancel-handover").classList.add("hidden");
-      document.getElementById("cancel-reason-select").value = "";
-      document.getElementById("cancel-custom-reason-container").classList.add("hidden");
-      document.getElementById("cancel-custom-reason-input").value = "";
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        if (typeof window.clearFormErrors === "function") {
+          window.clearFormErrors(modal);
+        }
+        modal.classList.add("hidden");
+      }
+      const reasonSel = document.getElementById("cancel-reason-select");
+      const customContainer = document.getElementById("cancel-custom-reason-container");
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      if (reasonSel) reasonSel.value = "";
+      if (customContainer) customContainer.classList.add("hidden");
+      if (customInp) customInp.value = "";
+      currentCancellingCardId = null;
+      window.pendingCancelBnId = null;
     }
+
     function toggleCustomCancelReason(val) {
+      if (typeof window.clearFieldError === "function") {
+        window.clearFieldError("cancel-reason-select");
+        window.clearFieldError("cancel-custom-reason-input");
+      }
       const c = document.getElementById("cancel-custom-reason-container");
+      if (!c) return;
       if (val === "other") c.classList.remove("hidden");
       else c.classList.add("hidden");
     }
+
     async function executeCancelHandover() {
-      const reasonSelect = document.getElementById("cancel-reason-select").value;
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal && typeof window.clearFormErrors === "function") {
+        window.clearFormErrors(modal);
+      }
+
+      const reasonSelectEl = document.getElementById("cancel-reason-select");
+      const reasonSelect = reasonSelectEl ? reasonSelectEl.value : "";
       if (!reasonSelect) {
-        showToast("Vui lòng chọn lý do hủy trao trả.", "warning");
+        if (typeof window.setFieldError === "function") {
+          window.setFieldError("cancel-reason-select", "Vui lòng chọn lý do hủy trao trả.");
+        } else {
+          showToast("Vui lòng chọn lý do hủy trao trả.", "warning");
+        }
+        if (reasonSelectEl) reasonSelectEl.focus();
         return;
       }
-      const customReason = document.getElementById("cancel-custom-reason-input").value.trim();
+
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      const customReason = customInp ? customInp.value.trim() : "";
       if (reasonSelect === "other" && !customReason) {
-        showToast("Vui lòng nhập chi tiết lý do hủy.", "warning");
+        if (typeof window.setFieldError === "function") {
+          window.setFieldError("cancel-custom-reason-input", "Vui lòng nhập chi tiết lý do hủy.");
+        } else {
+          showToast("Vui lòng nhập chi tiết lý do hủy.", "warning");
+        }
+        if (customInp) customInp.focus();
         return;
       }
-      const finalReason = reasonSelect === "other" ? customReason : reasonSelect;
 
-      if (pendingCancelBnId) {
-        try {
-          await fetch(`${API_BASE}/api/verification-requests/cancel-handover`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ bnId: pendingCancelBnId, reason: finalReason })
+      const selectedLabel = reasonSelectEl && reasonSelectEl.selectedIndex >= 0
+        ? reasonSelectEl.options[reasonSelectEl.selectedIndex].text.trim()
+        : reasonSelect;
+      const finalReason = reasonSelect === "other" ? customReason : (selectedLabel || reasonSelect);
+
+      const bnId = window.pendingCancelBnId || "";
+      const ndId = typeof window.getCurrentUserId === "function" ? window.getCurrentUserId() : "";
+      if (!bnId) {
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({ title: "Thiếu thông tin", message: "Không xác định được bài đăng cần hủy trao trả.", type: "error" });
+        } else {
+          showToast("Không xác định được bài đăng cần hủy trao trả.", "error");
+        }
+        return;
+      }
+
+      const confirmBtn = modal ? modal.querySelector('button[onclick="executeCancelHandover()"]') : null;
+      if (confirmBtn) confirmBtn.disabled = true;
+
+      try {
+        const apiBase = typeof API_BASE !== "undefined" ? API_BASE : "http://localhost:3000";
+        const res = await fetch(`${apiBase}/api/verification-requests/cancel-handover`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bnId, ndId, reason: finalReason })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.success) {
+          if (typeof window.showAlertModal === "function") {
+            await window.showAlertModal({
+              title: "Không thể hủy trao trả",
+              message: result.message || "Đã xảy ra lỗi khi hủy trao trả.",
+              type: "error"
+            });
+          } else {
+            showToast(result.message || "Đã xảy ra lỗi khi hủy trao trả.", "error");
+          }
+          return;
+        }
+
+        closeCancelHandoverModal();
+        showToast("Đã hủy trao trả bài đăng. Trạng thái đã được khôi phục về Đang giữ hộ.", "warning");
+        if (typeof window.initRequestsPage === "function") {
+          await window.initRequestsPage();
+        }
+      } catch (e) {
+        console.error("[Cancel Handover Error]:", e);
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Lỗi kết nối",
+            message: "Không thể kết nối máy chủ để hủy trao trả. Vui lòng thử lại.",
+            type: "error"
           });
-          initRequestsPage();
-        } catch (e) {
-          console.error('[Cancel Handover Error]:', e);
+        } else {
+          showToast("Không thể kết nối máy chủ để hủy trao trả.", "error");
         }
+      } finally {
+        if (confirmBtn) confirmBtn.disabled = false;
       }
-
-      if (currentCancellingCardId) {
-        const card = document.getElementById(currentCancellingCardId);
-        if (card) {
-          card.style.opacity = "0";
-          card.style.transform = "scale(0.95)";
-          setTimeout(() => {
-            card.remove();
-            checkEmptyInProgress();
-          }, 300);
-        }
-      }
-      closeCancelHandoverModal();
-      showToast("Đã hủy trao trả bài đăng. Trạng thái đã được khôi phục về Đang giữ hộ.", "warning");
-    }
-
-    function confirmHandoverSuccess(cardId, itemTitle, photoUrl) {
-      const card = document.getElementById(cardId);
-      if (card) {
-        card.style.opacity = "0";
-        card.style.transform = "translateY(20px)";
-        setTimeout(() => {
-          card.remove();
-          checkEmptyInProgress();
-          appendCompletedCard(itemTitle, photoUrl);
-        }, 300);
-      }
-      showToast("Xác nhận thành công! Hai bên đã hoàn tất trao trả trên hệ thống.", "success");
-    }
-
-    function checkEmptyInProgress() {
-      const container = document.getElementById("in-progress-container");
-      if (container && container.children.length === 0) {
-        container.innerHTML = '<div class="col-span-3 p-6 text-center text-xs text-[#777771] bg-white rounded-xl border border-stone-200">Hiện không có món đồ nào đang trong quá trình trao trả.</div>';
-      }
-    }
-
-    function appendCompletedCard(title, photo) {
-      const completedSection = document.querySelector(".grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3.gap-6.py-2:last-of-type");
-      if (!completedSection) return;
-      const art = document.createElement("article");
-      art.className = "relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out animate-in fade-in zoom-in-95";
-      art.innerHTML = `
-        <div>
-          <div class="relative h-32 w-full overflow-hidden bg-stone-800">
-            <img class="w-full h-full object-cover" alt="${title}" src="${photo || 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80'}" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-          <div class="absolute top-3 right-3 w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-md">
-            <span class="material-symbols-outlined text-[16px] font-bold">check</span>
-          </div>
-          <div class="px-5 pb-4">
-            <div class="w-12 h-12 rounded-full border-2 border-white dark:border-stone-800 bg-emerald-50 dark:bg-stone-800 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 dark:text-emerald-400 relative">
-              <span class="material-symbols-outlined text-xl">verified</span>
-            </div>
-            <div class="mt-3">
-              <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">${title}</h2>
-              <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                Đã bàn giao cho chủ nhân thành công
-              </p>
-              <p class="mt-1 text-xs text-[#777771]">Vừa xong</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Thẻ hiển thị lời cảm ơn từ chủ nhân món đồ -->
-        <div class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-emerald-50/50 dark:bg-emerald-950/20">
-          <div class="flex items-start gap-2.5">
-            <span class="material-symbols-outlined text-rose-500 text-[18px] shrink-0 mt-0.5">favorite</span>
-            <div class="text-xs">
-              <span class="font-bold text-[#1f3227] dark:text-emerald-400">Lời cảm ơn từ chủ nhân:</span>
-              <p class="text-stone-700 dark:text-stone-300 mt-1 italic leading-relaxed">
-                "Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình! Chúc bạn luôn may mắn và học tốt!"
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="px-5 py-3 flex items-center justify-between text-[#777771]">
-            <div class="flex items-center gap-2.5">
-              <span class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <span class="material-symbols-outlined text-[14px]">check_circle</span>
-                Đã trao trả
-              </span>
-            </div>
-          </div>
-        </div>
-      `;
-      completedSection.prepend(art);
-    }
-
-    function handleSelectPredefinedThanks(selectEl, inputId) {
-      if (selectEl.value) {
-        const inp = document.getElementById(inputId);
-        if (inp) inp.value = selectEl.value;
-      }
-    }
-
-    function sendThankYou(inputId, sectionId) {
-      const inp = document.getElementById(inputId);
-      if (!inp || !inp.value.trim()) {
-        showToast("Vui lòng chọn lời nhắn mẫu hoặc tự nhập nội dung!", "warning");
-        return;
-      }
-      const sec = sectionId ? document.getElementById(sectionId) : (inp.closest ? inp.closest('[id^="thank-section"]') : null);
-      if (sec) {
-        sec.innerHTML = `
-          <div class="py-2.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300 animate-in fade-in">
-            <span class="flex items-center gap-1.5 font-medium">
-              <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
-              <span>Đã gửi lời nhắn thành công đến người nhận! ✨</span>
-            </span>
-            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Vừa xong</span>
-          </div>
-        `;
-      }
-      showToast("Đã gửi lời nhắn thành công đến người nhận!", "success");
     }
 
     function showToast(msg, type = "success") {
       const toast = document.createElement("div");
-      toast.className = "fixed bottom-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 " + 
+      toast.className = "fixed bottom-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 " +
         (type === "success" ? "bg-emerald-800 text-white border-emerald-700" : type === "warning" ? "bg-amber-800 text-white border-amber-700" : "bg-rose-800 text-white border-rose-700");
-      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">' + (type === "success" ? "check_circle" : "info") + '</span><span>' + msg + '</span>';
+      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">' + (type === "success" ? "check_circle" : "info") + '</span><span></span>';
+      const textSpan = toast.querySelector("span:last-child");
+      if (textSpan) textSpan.textContent = String(msg || "");
       document.body.appendChild(toast);
       setTimeout(() => {
         toast.style.transition = "opacity 0.3s ease";
@@ -1186,6 +1117,32 @@
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      if (customInp) {
+        customInp.addEventListener("input", () => {
+          if (typeof window.clearFieldError === "function") {
+            window.clearFieldError("cancel-custom-reason-input");
+          }
+        });
+      }
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeCancelHandoverModal();
+        });
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const modal = document.getElementById("modal-cancel-handover");
+        if (modal && !modal.classList.contains("hidden")) {
+          closeCancelHandoverModal();
+        }
+      }
+    });
   </script>
 
 </body>

@@ -906,178 +906,30 @@
   <!-- 10. Chặn và chuyển hướng sang login.html nếu ở trạng thái đăng xuất khi click vào card hoặc đăng tin -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const isLoggedIn = localStorage.getItem("ctu_user_logged_in") !== "false";
-      if (!isLoggedIn) {
-        const protectedSelectors = [
-          'a[href*="post-found.html"]',
-          'a[href*="post-lost.html"]',
-          'a[href*="find.html"]',
-          'a[href*="notifications.html"]',
-          'a[href*="requests.html"]',
-          '.group\\/left',
-          '.group\\/right',
-          'article'
-        ];
+      const protectedSelector = [
+        'a[href*="post-found.html"]',
+        'a[href*="post-lost.html"]',
+        'a[href*="find.html"]',
+        'a[href*="notifications.html"]',
+        'a[href*="requests.html"]',
+        '.group\\/left',
+        '.group\\/right',
+        'article'
+      ].join(",");
 
-        document.querySelectorAll(protectedSelectors.join(",")).forEach((el) => {
-          el.addEventListener(
-            "click",
-            (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              window.location.href = "login.html";
-            },
-            true
-          );
-        });
-      }
-
-      // Logic "Xem thêm" - Mở xuống thêm 6 card mỗi lần click
-      const btnLoadMore = document.getElementById("btn-load-more");
-      const grid = document.getElementById("recent-posts-grid");
-
-      if (btnLoadMore && grid) {
-        let currentBatch = 0;
-        const additionalPool = [
-          "home-7", "home-8", "home-9", "home-10", "home-11", "home-12",
-          "home-13", "home-14", "home-15", "home-16", "home-17", "home-18"
-        ];
-        const db = window.CTU_ITEMS_DATABASE || {};
-
-        function createNewCard(item) {
-          const article = document.createElement("article");
-          article.className = "group bg-stone-50 hover:bg-white rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-all duration-300 ease-out cursor-pointer flex flex-col opacity-0 translate-y-4";
-          article.setAttribute("onclick", `window.location.href='claim.html?id=${item.id}&from=index.html'`);
-
-          const status = item.status || "Đang giữ hộ";
-          const claimUrl = `claim.html?id=${item.id}&from=index.html`;
-
-          article.innerHTML = `
-            <div class="h-48 sm:h-52 md:h-60 bg-stone-200 overflow-hidden shrink-0">
-              <img
-                src="${item.mainPhoto || item.image || ''}"
-                alt="${item.title}"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy" />
-            </div>
-            <div class="p-4 flex flex-col flex-1 justify-between">
-              <div>
-                <h3 class="font-semibold text-sm text-soft-black group-hover:text-deep-sage transition-colors truncate">
-                  ${item.title}
-                </h3>
-                <p class="flex items-center gap-1.5 text-warm-gray text-xs mt-2.5 truncate">
-                  <span class="material-symbols-outlined text-sm shrink-0">location_on</span>
-                  ${item.location}
-                </p>
-                <p class="flex items-center gap-1.5 text-warm-gray text-xs mt-1.5">
-                  <span class="material-symbols-outlined text-sm shrink-0">schedule</span>
-                  ${item.time}
-                </p>
-              </div>
-              <div class="pt-2.5 mt-3 border-t border-stone-border/70 flex items-center justify-between text-xs">
-                <span class="text-warm-gray font-medium">${status}</span>
-                <a href="${claimUrl}"
-                  class="font-medium text-deep-sage flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  <span>Xem chi tiết</span>
-                  <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                </a>
-              </div>
-            </div>
-          `;
-
-          // Kiểm tra trạng thái đăng nhập nếu bấm vào card
-          article.addEventListener("click", (e) => {
-            const userLoggedIn = localStorage.getItem("ctu_user_logged_in") !== "false";
-            if (!userLoggedIn) {
-              e.preventDefault();
-              e.stopPropagation();
-              window.location.href = "login.html";
-            }
-          }, true);
-
-          return article;
-        }
-
-        // ==========================================
-        // SẮP XẾP BÀI ĐĂNG GẦN ĐÂY
-        // ==========================================
-        const homeSortSelect = document.getElementById("home-sort-select");
-        if (homeSortSelect && grid) {
-          // Khởi tạo thứ tự ban đầu cho các card đã có
-          grid.querySelectorAll("article").forEach((card, idx) => {
-            if (!card.dataset.initOrder) card.dataset.initOrder = idx;
-          });
-
-          homeSortSelect.addEventListener("change", () => {
-            const sortVal = homeSortSelect.value;
-            const cards = Array.from(grid.querySelectorAll("article"));
-
-            cards.sort((a, b) => {
-              const titleA = a.querySelector("h3") ? a.querySelector("h3").textContent.trim() : "";
-              const titleB = b.querySelector("h3") ? b.querySelector("h3").textContent.trim() : "";
-              const orderA = parseInt(a.dataset.initOrder || "0", 10);
-              const orderB = parseInt(b.dataset.initOrder || "0", 10);
-
-              if (sortVal === "newest") {
-                return orderA - orderB;
-              } else if (sortVal === "oldest") {
-                return orderB - orderA;
-              } else if (sortVal === "az") {
-                return titleA.localeCompare(titleB, "vi");
-              } else if (sortVal === "za") {
-                return titleB.localeCompare(titleA, "vi");
-              }
-              return 0;
-            });
-
-            cards.forEach((card, i) => {
-              card.style.opacity = "0";
-              card.style.transform = "translateY(6px)";
-              grid.appendChild(card);
-              setTimeout(() => {
-                card.style.transition = "all 0.25s ease-out";
-                card.style.opacity = "1";
-                card.style.transform = "translateY(0)";
-              }, i * 25);
-            });
-          });
-        }
-
-        btnLoadMore.addEventListener("click", () => {
-          const btnIcon = document.getElementById("btn-load-more-icon");
-          if (btnIcon) btnIcon.classList.add("translate-y-1");
-
-          const batchSize = 6;
-          const startIndex = (currentBatch * batchSize) % additionalPool.length;
-
-          for (let i = 0; i < batchSize; i++) {
-            const poolKey = additionalPool[(startIndex + i) % additionalPool.length];
-            const item = db[poolKey] || {
-              id: poolKey,
-              title: "Đồ dùng tìm thấy tại CTU",
-              location: "Khu II - Đại học Cần Thơ",
-              time: "Gần đây",
-              status: "Đang giữ hộ",
-              mainPhoto: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80"
-            };
-
-            const card = createNewCard(item);
-            card.dataset.initOrder = grid.querySelectorAll("article").length;
-            grid.appendChild(card);
-
-            // Kích hoạt animation mượt mà
-            setTimeout(() => {
-              card.classList.remove("opacity-0", "translate-y-4");
-            }, i * 50);
+      document.addEventListener(
+        "click",
+        (e) => {
+          const isLoggedIn = localStorage.getItem("ctu_user_logged_in") === "true";
+          if (isLoggedIn) return;
+          if (e.target.closest(protectedSelector)) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = "login.html";
           }
-
-          currentBatch++;
-
-          setTimeout(() => {
-            if (btnIcon) btnIcon.classList.remove("translate-y-1");
-          }, 300);
-        });
-      }
+        },
+        true
+      );
 
       // ==================== KHỞI TẠO BẢNG VINH DANH (HONOR BOARD) ====================
       (function initHonorBoard() {

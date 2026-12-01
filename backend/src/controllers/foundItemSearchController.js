@@ -11,7 +11,9 @@ const getDatabase = req => {
 };
 
 const sendError = (res, error) => {
-    const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+    const statusCode = Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 600
+        ? error.statusCode
+        : 500;
     if (statusCode >= 500) console.error('[Found Item Search Error]:', error);
     return res.status(statusCode).json({
         success: false,
@@ -41,7 +43,10 @@ exports.getFoundItemCategories = (req, res) => {
 
 exports.getFoundItemById = (req, res) => {
     try {
-        const item = foundItemSearchService.getFoundItemById(getDatabase(req), req.params.id);
+        const viewerNdId = typeof req.query?.viewerNdId === 'string'
+            ? req.query.viewerNdId
+            : (typeof req.query?.ndId === 'string' ? req.query.ndId : '');
+        const item = foundItemSearchService.getFoundItemById(getDatabase(req), req.params.id, viewerNdId);
         if (!item) {
             return res.status(404).json({
                 success: false,

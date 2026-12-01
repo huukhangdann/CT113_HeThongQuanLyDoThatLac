@@ -72,10 +72,11 @@ const database = {
     TuongThich: {}
 };
 
-test('lists real found and lost records with status, poster, and image data', () => {
+test('lists real found and lost records with status, stt, poster, and image data', () => {
     const posts = adminService.listPosts(database);
 
     assert.deepEqual(posts.map(post => post.id), ['BN_1', 'BM_1', 'BN_2']);
+    assert.deepEqual(posts.map(post => post.stt), [1, 2, 3]);
     assert.equal(posts[0].title, 'Ví da thật');
     assert.equal(posts[0].status, 'student_holding');
     assert.equal(posts[0].photo, '/uploads/found.jpg');

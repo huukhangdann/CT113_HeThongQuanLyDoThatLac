@@ -38,6 +38,9 @@ document.addEventListener("DOMContentLoaded", () => {
             slot.querySelector(".remove-photo-btn").addEventListener("click", event => {
                 event.stopPropagation();
                 selectedImageFiles.splice(index, 1);
+                if (selectedImageFiles.length <= 4) {
+                    window.clearFieldError?.("drop-zone");
+                }
                 renderImageSlots();
             });
         });
@@ -49,13 +52,30 @@ document.addEventListener("DOMContentLoaded", () => {
             file.type.startsWith("image/") && file.size <= 5 * 1024 * 1024
         );
 
+        let errorTitle = "";
+        let errorMessage = "";
         if (validFiles.length !== selectedFiles.length) {
-            alert("Chỉ nhận ảnh hợp lệ có dung lượng tối đa 5MB.");
+            errorTitle = "Ảnh không hợp lệ";
+            errorMessage = "Chỉ nhận ảnh hợp lệ (PNG, JPG, WEBP) có dung lượng tối đa 5MB.";
         }
 
         const remainingSlots = 4 - selectedImageFiles.length;
         if (validFiles.length > remainingSlots) {
-            alert("Chỉ được tải lên tối đa 4 hình ảnh.");
+            errorTitle = errorTitle || "Vượt quá số lượng ảnh";
+            errorMessage = errorMessage
+                ? `${errorMessage} Chỉ được tải lên tối đa 4 hình ảnh.`
+                : "Chỉ được tải lên tối đa 4 hình ảnh.";
+        }
+
+        if (errorMessage) {
+            window.setFieldError?.("drop-zone", errorMessage);
+            window.showAlertModal?.({
+                title: errorTitle,
+                message: errorMessage,
+                type: "warning"
+            });
+        } else if (validFiles.length > 0) {
+            window.clearFieldError?.("drop-zone");
         }
 
         selectedImageFiles.push(...validFiles.slice(0, remainingSlots));
@@ -97,6 +117,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const readCurrentUser = () => {
+        if (typeof window.getCurrentUser === "function") {
+            return window.getCurrentUser();
+        }
         const currentUserJson = localStorage.getItem("currentUser");
         if (!currentUserJson) return null;
 
@@ -123,10 +146,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (submitButton.disabled) return;
+        if (submitButton?.disabled) return;
+        window.clearFormErrors?.(form);
 
         if (!await window.itemCategoriesReady) {
-            alert("Không thể tải danh mục loại đồ. Vui lòng tải lại trang.");
+            await window.showAlertModal?.({
+                title: "Lỗi tải danh mục",
+                message: "Không thể tải danh mục loại đồ. Vui lòng tải lại trang.",
+                type: "error"
+            });
             return;
         }
 
@@ -135,13 +163,33 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUser = readCurrentUser();
         } catch (error) {
             console.error("[Lost post] currentUser trong localStorage không hợp lệ:", error);
-            alert("Thông tin đăng nhập bị lỗi. Vui lòng đăng nhập lại.");
+            await window.showAlertModal?.({
+                title: "Phiên đăng nhập không hợp lệ",
+                message: "Thông tin đăng nhập bị lỗi. Vui lòng đăng nhập lại.",
+                type: "error"
+            });
             return;
         }
 
         if (!currentUser || !currentUser.ND_id) {
-            alert("Vui lòng đăng nhập trước khi đăng tin báo mất.");
+            await window.showAlertModal?.({
+                title: "Yêu cầu đăng nhập",
+                message: "Vui lòng đăng nhập trước khi đăng tin báo mất.",
+                type: "warning"
+            });
             window.location.href = "/pages/login.html";
+            return;
+        }
+
+        if (selectedImageFiles.length > 4) {
+            window.goToLostStep?.(1);
+            const msg = "Chỉ được tải lên tối đa 4 hình ảnh.";
+            window.setFieldError?.("drop-zone", msg);
+            await window.showAlertModal?.({
+                title: "Vượt quá số lượng ảnh",
+                message: msg,
+                type: "warning"
+            });
             return;
         }
 
@@ -156,20 +204,63 @@ document.addEventListener("DOMContentLoaded", () => {
         const emailInput = document.getElementById("contact-email");
         const locationInput = document.getElementById("item-location");
 
-        const cleanPhone = phoneInput.value.trim().replace(/\s+/g, "");
-        if (!category.value || !title.value.trim() || !primaryColor.value) {
-            alert("Vui lòng nhập tên đồ vật, loại đồ vật và màu sắc chủ đạo.");
-            return;
-        }
-        if (!/^[0-9]{10,11}$/.test(cleanPhone)) {
-            alert("Số điện thoại không hợp lệ. Vui lòng nhập 10-11 chữ số.");
-            phoneInput.focus();
+        if (typeof window.validateLostStep2 === "function") {
+            if (!window.validateLostStep2({ focusFirst: false })) {
+                window.goToLostStep?.(2);
+                window.validateLostStep2({ focusFirst: true });
+                return;
+            }
+        } else if (!category?.value || !primaryColor?.value || !title?.value.trim()) {
+            window.goToLostStep?.(2);
+            if (!category?.value) window.setFieldError?.(category, "Vui lòng chọn loại đồ vật.");
+            if (!primaryColor?.value) window.setFieldError?.("color-picker-trigger", "Vui lòng chọn màu sắc chủ đạo.");
+            if (!title?.value.trim()) window.setFieldError?.(title, "Vui lòng nhập tên món đồ bị mất.");
             return;
         }
 
-        const timeLost = new Date(`${dateInput.value}T${timeInput.value || "00:00"}`).getTime();
-        if (!Number.isFinite(timeLost)) {
-            alert("Ngày hoặc giờ mất không hợp lệ.");
+        if (typeof window.validateLostStep3 === "function") {
+            if (!window.validateLostStep3({ focusFirst: false })) {
+                window.goToLostStep?.(3);
+                window.validateLostStep3({ focusFirst: true });
+                return;
+            }
+        }
+
+        const dateVal = dateInput?.value?.trim() || "";
+        const timeLost = dateVal ? new Date(`${dateVal}T${timeInput?.value || "00:00"}`).getTime() : NaN;
+        if (!dateVal || !Number.isFinite(timeLost)) {
+            window.goToLostStep?.(3);
+            window.setFieldError?.(
+                dateInput,
+                !dateVal ? "Vui lòng chọn ngày bị mất." : "Ngày hoặc giờ mất không hợp lệ."
+            );
+            dateInput?.focus?.();
+            return;
+        }
+
+        const rawPhone = phoneInput?.value.trim() || "";
+        const cleanPhone = rawPhone.replace(/\s+/g, "");
+        const emailVal = emailInput?.value.trim() || "";
+
+        let firstInvalidStep4 = null;
+        const markStep4Error = (el, msg) => {
+            if (!el) return;
+            window.setFieldError?.(el, msg);
+            if (!firstInvalidStep4) firstInvalidStep4 = el;
+        };
+
+        if (!rawPhone) {
+            markStep4Error(phoneInput, "Vui lòng nhập số điện thoại liên hệ.");
+        } else if (!/^[0-9]{10,11}$/.test(cleanPhone)) {
+            markStep4Error(phoneInput, "Số điện thoại không hợp lệ. Vui lòng nhập 10-11 chữ số.");
+        }
+
+        if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+            markStep4Error(emailInput, "Địa chỉ email không đúng định dạng (VD: sinhvien@student.ctu.edu.vn).");
+        }
+
+        if (firstInvalidStep4) {
+            firstInvalidStep4.focus?.();
             return;
         }
 
@@ -185,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
             description.value.trim() ? `Mô tả: ${description.value.trim()}` : "",
             `Số điện thoại liên hệ: ${cleanPhone}`,
             nameInput.value.trim() ? `Tên liên hệ: ${nameInput.value.trim()}` : "",
-            emailInput.value.trim() ? `Email liên hệ: ${emailInput.value.trim()}` : ""
+            emailVal ? `Email liên hệ: ${emailVal}` : ""
         ].filter(Boolean);
 
         const requestBody = new FormData();
@@ -234,11 +325,19 @@ document.addEventListener("DOMContentLoaded", () => {
             if (successModal) {
                 successModal.classList.remove("hidden");
             } else {
-                alert("Đăng tin báo mất thành công.");
+                await window.showAlertModal?.({
+                    title: "Đã gửi tin báo mất!",
+                    message: "Đăng tin báo mất thành công.",
+                    type: "success"
+                });
             }
         } catch (error) {
             console.error("[Lost post] Gửi bài báo mất thất bại:", error);
-            alert(`Đăng tin thất bại: ${error.message}`);
+            await window.showAlertModal?.({
+                title: "Đăng tin thất bại",
+                message: `Đăng tin thất bại: ${error.message || "Lỗi không xác định"}`,
+                type: "error"
+            });
         } finally {
             submitButton.disabled = false;
             submitButton.innerHTML = originalButtonContent;

@@ -230,105 +230,13 @@
             <span class="material-symbols-outlined text-[#35483d] text-lg mt-0.5">help</span>
             <div>
               <p class="text-xs text-[#797675] font-medium">Câu hỏi xác minh:</p>
-              <p class="text-sm font-semibold text-[#1b1c1c] mt-0.5">Cái ví này thuộc hãng gì?</p>
+              <p id="securityQuestionText" class="text-sm font-semibold text-[#1b1c1c] mt-0.5">Đang tải câu hỏi xác minh...</p>
             </div>
           </div>
 
           <!-- Danh sách câu trả lời của các sinh viên -->
-          <div class="flex flex-col gap-4 overflow-y-auto max-h-[700px] pr-1">
-
-            <!-- Card 1: Nguyễn Văn A -->
-            <div
-              class="flex flex-row items-center gap-4 p-4 border border-[#e7e1df] rounded-xl bg-white shadow-sm hover:border-[#35483d] transition-all">
-              <div
-                class="w-14 h-14 rounded-xl bg-[#f0edec] text-[#35483d] font-bold text-lg flex items-center justify-center flex-shrink-0 border border-[#e7e1df]">
-                NA
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="font-semibold text-[#1b1c1c] truncate">
-                  Nguyễn Văn A <span class="text-xs font-normal text-[#797675]">(MSSV: B210xxxx)</span>
-                </div>
-                <div class="text-sm text-[#4a4746] leading-snug">
-                  Ví của mình hiệu Leonardo, da bò sáp màu nâu đất.
-                </div>
-              </div>
-              <div class="flex-shrink-0">
-                <button type="button" onclick="handleAccept('Nguyễn Văn A', 'B210xxxx', this)"
-                  class="accept-btn bg-[#35483d] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#28372e] transition-colors whitespace-nowrap cursor-pointer shadow-sm">
-                  Chấp nhận
-                </button>
-              </div>
-            </div>
-
-            <!-- Card 2: Trần Thị B -->
-            <div
-              class="flex flex-row items-center gap-4 p-4 border border-[#e7e1df] rounded-xl bg-white shadow-sm hover:border-[#35483d] transition-all">
-              <div
-                class="w-14 h-14 rounded-xl bg-[#f0edec] text-[#35483d] font-bold text-lg flex items-center justify-center flex-shrink-0 border border-[#e7e1df]">
-                TB
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="font-semibold text-[#1b1c1c] truncate">
-                  Trần Thị B <span class="text-xs font-normal text-[#797675]">(MSSV: B211xxxx)</span>
-                </div>
-                <div class="text-sm text-[#4a4746] leading-snug">
-                  Đó là ví hiệu Pedro, có logo kim loại nhỏ đính ở góc phải bên dưới.
-                </div>
-              </div>
-              <div class="flex-shrink-0">
-                <button type="button" onclick="handleAccept('Trần Thị B', 'B211xxxx', this)"
-                  class="accept-btn bg-[#35483d] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#28372e] transition-colors whitespace-nowrap cursor-pointer shadow-sm">
-                  Chấp nhận
-                </button>
-              </div>
-            </div>
-
-            <!-- Card 3: Lê Hoàng C -->
-            <div
-              class="flex flex-row items-center gap-4 p-4 border border-[#e7e1df] rounded-xl bg-white shadow-sm hover:border-[#35483d] transition-all">
-              <div
-                class="w-14 h-14 rounded-xl bg-[#f0edec] text-[#35483d] font-bold text-lg flex items-center justify-center flex-shrink-0 border border-[#e7e1df]">
-                LC
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="font-semibold text-[#1b1c1c] truncate">
-                  Lê Hoàng C <span class="text-xs font-normal text-[#797675]">(MSSV: B200xxxx)</span>
-                </div>
-                <div class="text-sm text-[#4a4746] leading-snug">
-                  Ví da thật mua ở Lata, không có logo nổi.
-                </div>
-              </div>
-              <div class="flex-shrink-0">
-                <button type="button" onclick="handleAccept('Lê Hoàng C', 'B200xxxx', this)"
-                  class="accept-btn bg-[#35483d] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#28372e] transition-colors whitespace-nowrap cursor-pointer shadow-sm">
-                  Chấp nhận
-                </button>
-              </div>
-            </div>
-
-            <!-- Card 4: Phạm Minh D -->
-            <div
-              class="flex flex-row items-center gap-4 p-4 border border-[#e7e1df] rounded-xl bg-white shadow-sm hover:border-[#35483d] transition-all">
-              <div
-                class="w-14 h-14 rounded-xl bg-[#f0edec] text-[#35483d] font-bold text-lg flex items-center justify-center flex-shrink-0 border border-[#e7e1df]">
-                PD
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1">
-                <div class="font-semibold text-[#1b1c1c] truncate">
-                  Phạm Minh D <span class="text-xs font-normal text-[#797675]">(MSSV: B220xxxx)</span>
-                </div>
-                <div class="text-sm text-[#4a4746] leading-snug">
-                  Ví Tommy Hilfiger, bên trong có lót vải sọc đặc trưng.
-                </div>
-              </div>
-              <div class="flex-shrink-0">
-                <button type="button" onclick="handleAccept('Phạm Minh D', 'B220xxxx', this)"
-                  class="accept-btn bg-[#35483d] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#28372e] transition-colors whitespace-nowrap cursor-pointer shadow-sm">
-                  Chấp nhận
-                </button>
-              </div>
-            </div>
-
+          <div id="verification-requests-list" class="flex flex-col gap-4 overflow-y-auto max-h-[700px] pr-1">
+            <div class="p-8 text-center text-xs text-[#797675]">Đang tải danh sách yêu cầu xác minh...</div>
           </div>
         </div>
       </section>
@@ -445,70 +353,12 @@
       }, 4000);
     }
 
-    let pendingAccept = null;
-
-    // Hàm xử lý nút Chấp nhận (Mở Modal Popup UI/UX Pro Max)
-    function handleAccept(studentName, mssv, buttonEl) {
-      const card = buttonEl.closest('.flex.flex-row');
-      const proofEl = card ? card.querySelector('.text-sm.text-\\[\\#4a4746\\]') : null;
-      const proofText = proofEl ? proofEl.textContent.trim() : '';
-
-      pendingAccept = { studentName, mssv, buttonEl };
-      const studentEl = document.getElementById('modal-accept-student');
-      const mssvEl = document.getElementById('modal-accept-mssv');
-      const proofDisplayEl = document.getElementById('modal-accept-proof');
-      const modal = document.getElementById('modal-confirm-accept');
-
-      if (studentEl) studentEl.textContent = studentName;
-      if (mssvEl) mssvEl.textContent = mssv;
-      if (proofDisplayEl) proofDisplayEl.textContent = `"${proofText}"`;
-      if (modal) modal.classList.remove('hidden');
-    }
-
     function closeAcceptModal() {
       const modal = document.getElementById('modal-confirm-accept');
       if (modal) modal.classList.add('hidden');
-      pendingAccept = null;
     }
 
-    function initAcceptModalListeners() {
-      const submitBtn = document.getElementById('btn-confirm-accept-submit');
-      if (submitBtn) {
-        submitBtn.addEventListener('click', () => {
-          if (!pendingAccept) return;
-          const { studentName, buttonEl } = pendingAccept;
-          closeAcceptModal();
-
-          // Cập nhật trạng thái nút đã bấm
-          buttonEl.innerHTML = `
-            <span class="flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-              </svg>
-              Đã chấp nhận
-            </span>
-          `;
-          buttonEl.classList.remove('bg-[#35483d]', 'hover:bg-[#28372e]');
-          buttonEl.classList.add('bg-emerald-700', 'cursor-default');
-          buttonEl.disabled = true;
-
-          // Vô hiệu hóa các nút chấp nhận còn lại
-          const allButtons = document.querySelectorAll('.accept-btn');
-          allButtons.forEach((btn) => {
-            if (btn !== buttonEl) {
-              btn.disabled = true;
-              btn.classList.add('opacity-40', 'cursor-not-allowed');
-            }
-          });
-
-          // Hiển thị thông báo Toast
-          showToast(
-            'Ghép nối thành công!',
-            `Đã xác nhận chủ sở hữu là ${studentName}. Bạn và bạn ấy có thể liên hệ nhận lại ví tại Phòng Công tác Sinh viên.`
-          );
-        });
-      }
-
+    function initAcceptModalDismiss() {
       const modal = document.getElementById('modal-confirm-accept');
       if (modal) {
         modal.addEventListener('click', (e) => {
@@ -522,9 +372,9 @@
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initAcceptModalListeners);
+      document.addEventListener('DOMContentLoaded', initAcceptModalDismiss);
     } else {
-      initAcceptModalListeners();
+      initAcceptModalDismiss();
     }
   </script>
 

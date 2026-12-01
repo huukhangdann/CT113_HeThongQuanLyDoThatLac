@@ -189,52 +189,7 @@
     </div>
 
     <section id="in-progress-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
-      <!-- Card đang xử lý 1 -->
-      <article id="notif-inprog-1"
-        class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#e7e1df] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] hover:scale-[1.02] transition-all duration-300 ease-out">
-        <div>
-          <!-- Banner Top -->
-          <div class="relative h-32 w-full overflow-hidden bg-stone-800">
-            <img class="w-full h-full object-cover" alt="Ví da nam màu nâu"
-              src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-          <!-- Avatar & Body -->
-          <div class="px-5 pb-4">
-            <div
-              class="w-12 h-12 rounded-full border-2 border-white dark:border-stone-800 bg-[#f6f3f2] dark:bg-stone-800 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-[#1f3227] dark:text-emerald-400 relative">
-              <span class="material-symbols-outlined text-xl">handshake</span>
-            </div>
-            <div class="mt-3 space-y-1">
-              <h3 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">
-                Ví da nam màu nâu - Tòa C1
-              </h3>
-              <p class="mt-1 text-xs text-[#777771] dark:text-stone-400 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[15px] text-[#777771]">schedule</span>
-                <span>Hẹn gặp lúc 16:30 chiều nay tại Sảnh C1 Tầng 1</span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Nút hành động 2 bên -->
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="p-4 flex items-center justify-between gap-2.5">
-            <button type="button" onclick="openCancelHandoverModal('notif-inprog-1', 'Ví da nam màu nâu')"
-              class="px-3.5 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-[#4a4746] dark:text-stone-300 transition-colors flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-[16px]">close</span>
-              <span>Hủy</span>
-            </button>
-            <button type="button"
-              onclick="confirmHandoverSuccess('notif-inprog-1', 'Ví da nam màu nâu - Tòa C1', 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80')"
-              class="flex-1 px-4 py-2.5 rounded-xl bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="material-symbols-outlined text-[16px]">verified</span>
-              <span>Xác nhận</span>
-            </button>
-          </div>
-        </div>
-      </article>
+      <div class="col-span-full p-6 text-center text-xs text-[#777771]">Đang tải danh sách món đồ đang xử lý...</div>
     </section>
 
     <!-- =========================================================================
@@ -253,243 +208,8 @@
       </div>
     </div>
 
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
-      <!-- Card Đã nhận lại 1: Căn cước công dân -->
-      <article
-        class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default completed-item-card">
-        <div>
-          <!-- Banner Top -->
-          <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
-            <img class="w-full h-full object-cover" alt="Căn cước công dân gắn chip"
-              src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-
-          <!-- Avatar & Body -->
-          <div class="px-5 pb-4">
-            <div
-              class="w-12 h-12 rounded-full border-2 border-white bg-emerald-50 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 relative">
-              <span class="material-symbols-outlined text-xl">badge</span>
-            </div>
-            <div class="mt-3">
-              <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">
-                Căn cước công dân mang tên Nguyễn Văn A
-              </h2>
-              <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                Đã nhận lại từ bạn nhặt được
-              </p>
-              <p class="mt-1 text-xs text-[#777771]">Hoàn tất hôm qua, 17:00</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khối Giao diện Gửi Lời Cảm Ơn -->
-        <div id="thank-section-notif-1"
-          class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40"
-          onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-[#1f3227] dark:text-emerald-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px] text-rose-500 fill">favorite</span>
-              <span>Gửi lời cảm ơn đến người nhặt:</span>
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <!-- Dropdown chọn nhanh câu chúc mẫu -->
-            <select data-searchable="false" onchange="handleSelectPredefinedThanks(this, 'thank-input-notif-1')"
-              class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]">
-              <option value="">-- Chọn nhanh lời cảm ơn mẫu --</option>
-              <option
-                value="Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình! Chúc bạn luôn may mắn và học tốt!">
-                Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình!</option>
-              <option value="Biết ơn tấm lòng tốt của bạn thật nhiều! Mình rất vui vì đã nhận lại được món đồ.">Biết ơn
-                tấm lòng tốt của bạn thật nhiều!</option>
-              <option
-                value="Cảm ơn bạn và hệ thống CTU Lost & Found đã kết nối trao trả thành công! Chúc bạn một ngày tốt lành!">
-                Cảm ơn bạn và CTU Lost & Found đã hỗ trợ trao trả!</option>
-              <option value="Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn nhiều lắm!">Món đồ này có ý
-                nghĩa rất lớn với mình, chân thành cảm ơn bạn!</option>
-            </select>
-
-            <!-- Input nhập lời chúc tùy chỉnh và nút gửi -->
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="thank-input-notif-1" placeholder="Hoặc tự nhập lời cảm ơn tại đây..."
-                class="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]"
-                onkeydown="if(event.key==='Enter') sendThankYou('thank-input-notif-1', 'thank-section-notif-1')">
-              <button type="button" onclick="sendThankYou('thank-input-notif-1', 'thank-section-notif-1')"
-                class="px-3.5 py-2 rounded-lg bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs">
-                <span class="material-symbols-outlined text-[15px]">send</span>
-                <span>Gửi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Actions -->
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="px-5 py-3 flex items-center justify-between text-[#777771] min-h-[48px]">
-            <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded font-semibold">Đã nhận lại</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card Đã nhận lại 2: Balo laptop Acer -->
-      <article
-        class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default completed-item-card">
-        <div>
-          <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
-            <img class="w-full h-full object-cover" alt="Balo laptop Acer Predator"
-              src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-
-          <div class="px-5 pb-4">
-            <div
-              class="w-12 h-12 rounded-full border-2 border-white bg-emerald-50 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 relative">
-              <span class="material-symbols-outlined text-xl">backpack</span>
-            </div>
-            <div class="mt-3">
-              <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">
-                Balo laptop Predator 15.6 inch
-              </h2>
-              <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                Đã nhận lại tại Văn phòng Khoa
-              </p>
-              <p class="mt-1 text-xs text-[#777771]">Hoàn tất 2 ngày trước</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khối Giao diện Gửi Lời Cảm Ơn -->
-        <div id="thank-section-notif-2"
-          class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40"
-          onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-[#1f3227] dark:text-emerald-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px] text-rose-500 fill">favorite</span>
-              <span>Gửi lời cảm ơn đến người nhặt:</span>
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <!-- Dropdown chọn nhanh câu chúc mẫu -->
-            <select data-searchable="false" onchange="handleSelectPredefinedThanks(this, 'thank-input-notif-2')"
-              class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]">
-              <option value="">-- Chọn nhanh lời cảm ơn mẫu --</option>
-              <option
-                value="Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình! Chúc bạn luôn may mắn và học tốt!">
-                Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình!</option>
-              <option value="Biết ơn tấm lòng tốt của bạn thật nhiều! Mình rất vui vì đã nhận lại được món đồ.">Biết ơn
-                tấm lòng tốt của bạn thật nhiều!</option>
-              <option
-                value="Cảm ơn bạn và hệ thống CTU Lost & Found đã kết nối trao trả thành công! Chúc bạn một ngày tốt lành!">
-                Cảm ơn bạn và CTU Lost & Found đã hỗ trợ trao trả!</option>
-              <option value="Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn nhiều lắm!">Món đồ này có ý
-                nghĩa rất lớn với mình, chân thành cảm ơn bạn!</option>
-            </select>
-
-            <!-- Input nhập lời chúc tùy chỉnh và nút gửi -->
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="thank-input-notif-2" placeholder="Hoặc tự nhập lời cảm ơn tại đây..."
-                class="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]"
-                onkeydown="if(event.key==='Enter') sendThankYou('thank-input-notif-2', 'thank-section-notif-2')">
-              <button type="button" onclick="sendThankYou('thank-input-notif-2', 'thank-section-notif-2')"
-                class="px-3.5 py-2 rounded-lg bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs">
-                <span class="material-symbols-outlined text-[15px]">send</span>
-                <span>Gửi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="px-5 py-3 flex items-center justify-between text-[#777771] min-h-[48px]">
-            <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded font-semibold">Đã nhận lại</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card Đã nhận lại 3: Tai nghe Bluetooth Sony -->
-      <article
-        class="relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible h-full flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default completed-item-card">
-        <div>
-          <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
-            <img class="w-full h-full object-cover" alt="Tai nghe chụp tai Sony WH-CH520"
-              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-          </div>
-
-          <div class="px-5 pb-4">
-            <div
-              class="w-12 h-12 rounded-full border-2 border-white bg-emerald-50 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 relative">
-              <span class="material-symbols-outlined text-xl">headphones</span>
-            </div>
-            <div class="mt-3">
-              <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white line-clamp-2 min-h-[2.75rem]">
-                Tai nghe chụp tai Sony WH-CH520 đen
-              </h2>
-              <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                Đã nhận lại tại Bàn lễ tân T2
-              </p>
-              <p class="mt-1 text-xs text-[#777771]">Hoàn tất 4 ngày trước</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Khối Giao diện Gửi Lời Cảm Ơn -->
-        <div id="thank-section-notif-3"
-          class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40"
-          onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-[#1f3227] dark:text-emerald-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px] text-rose-500 fill">favorite</span>
-              <span>Gửi lời cảm ơn đến người nhặt:</span>
-            </span>
-          </div>
-
-          <div class="space-y-2">
-            <!-- Dropdown chọn nhanh câu chúc mẫu -->
-            <select data-searchable="false" onchange="handleSelectPredefinedThanks(this, 'thank-input-notif-3')"
-              class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]">
-              <option value="">-- Chọn nhanh lời cảm ơn mẫu --</option>
-              <option
-                value="Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình! Chúc bạn luôn may mắn và học tốt!">
-                Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình!</option>
-              <option value="Biết ơn tấm lòng tốt của bạn thật nhiều! Mình rất vui vì đã nhận lại được món đồ.">Biết ơn
-                tấm lòng tốt của bạn thật nhiều!</option>
-              <option
-                value="Cảm ơn bạn và hệ thống CTU Lost & Found đã kết nối trao trả thành công! Chúc bạn một ngày tốt lành!">
-                Cảm ơn bạn và CTU Lost & Found đã hỗ trợ trao trả!</option>
-              <option value="Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn nhiều lắm!">Món đồ này có ý
-                nghĩa rất lớn với mình, chân thành cảm ơn bạn!</option>
-            </select>
-
-            <!-- Input nhập lời chúc tùy chỉnh và nút gửi -->
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="thank-input-notif-3" placeholder="Hoặc tự nhập lời cảm ơn tại đây..."
-                class="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]"
-                onkeydown="if(event.key==='Enter') sendThankYou('thank-input-notif-3', 'thank-section-notif-3')">
-              <button type="button" onclick="sendThankYou('thank-input-notif-3', 'thank-section-notif-3')"
-                class="px-3.5 py-2 rounded-lg bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs">
-                <span class="material-symbols-outlined text-[15px]">send</span>
-                <span>Gửi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="px-5 py-3 flex items-center justify-between text-[#777771] min-h-[48px]">
-            <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded font-semibold">Đã nhận lại</span>
-          </div>
-        </div>
-      </article>
+    <section id="completed-items-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 py-2">
+      <div class="col-span-full p-6 text-center text-xs text-[#777771]">Đang tải danh sách món đồ đã nhận lại...</div>
     </section>
   </main>
 
@@ -558,142 +278,141 @@
   <script>
     let currentCancellingCardId = null;
 
-    function openCancelHandoverModal(cardId, itemTitle) {
-      currentCancellingCardId = cardId;
-      document.getElementById("modal-cancel-handover").classList.remove("hidden");
+    function openCancelHandoverModal(cardId, itemTitle, bnId) {
+      currentCancellingCardId = cardId || null;
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        if (bnId) modal.dataset.bnId = bnId;
+        if (cardId) modal.dataset.cardId = cardId;
+        if (typeof window.clearFormErrors === "function") {
+          window.clearFormErrors(modal);
+        }
+        modal.classList.remove("hidden");
+      }
     }
+
     function closeCancelHandoverModal() {
-      document.getElementById("modal-cancel-handover").classList.add("hidden");
-      document.getElementById("cancel-reason-select").value = "";
-      document.getElementById("cancel-custom-reason-container").classList.add("hidden");
-      document.getElementById("cancel-custom-reason-input").value = "";
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        if (typeof window.clearFormErrors === "function") {
+          window.clearFormErrors(modal);
+        }
+        modal.classList.add("hidden");
+        delete modal.dataset.bnId;
+        delete modal.dataset.cardId;
+      }
+      const reasonSel = document.getElementById("cancel-reason-select");
+      const customContainer = document.getElementById("cancel-custom-reason-container");
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      if (reasonSel) reasonSel.value = "";
+      if (customContainer) customContainer.classList.add("hidden");
+      if (customInp) customInp.value = "";
+      currentCancellingCardId = null;
     }
+
     function toggleCustomCancelReason(val) {
+      if (typeof window.clearFieldError === "function") {
+        window.clearFieldError("cancel-reason-select");
+        window.clearFieldError("cancel-custom-reason-input");
+      }
       const c = document.getElementById("cancel-custom-reason-container");
+      if (!c) return;
       if (val === "other") c.classList.remove("hidden");
       else c.classList.add("hidden");
     }
-    function executeCancelHandover() {
-      const reason = document.getElementById("cancel-reason-select").value;
+
+    async function executeCancelHandover() {
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal && typeof window.clearFormErrors === "function") {
+        window.clearFormErrors(modal);
+      }
+
+      const reasonSelectEl = document.getElementById("cancel-reason-select");
+      const reason = reasonSelectEl ? reasonSelectEl.value : "";
       if (!reason) {
-        showToast("Vui lòng chọn lý do hủy trao trả.", "warning");
-        return;
-      }
-      if (reason === "other" && !document.getElementById("cancel-custom-reason-input").value.trim()) {
-        showToast("Vui lòng nhập chi tiết lý do hủy.", "warning");
-        return;
-      }
-      if (currentCancellingCardId) {
-        const card = document.getElementById(currentCancellingCardId);
-        if (card) {
-          card.style.opacity = "0";
-          card.style.transform = "scale(0.95)";
-          setTimeout(() => {
-            card.remove();
-            checkEmptyInProgress();
-          }, 300);
+        if (typeof window.setFieldError === "function") {
+          window.setFieldError("cancel-reason-select", "Vui lòng chọn lý do hủy trao trả.");
+        } else {
+          showToast("Vui lòng chọn lý do hủy trao trả.", "warning");
         }
+        if (reasonSelectEl) reasonSelectEl.focus();
+        return;
       }
-      closeCancelHandoverModal();
-      showToast("Đã hủy trao trả bài đăng. Trạng thái đã được khôi phục về Đang tìm kiếm.", "warning");
-    }
 
-    function confirmHandoverSuccess(cardId, itemTitle, photoUrl) {
-      const card = document.getElementById(cardId);
-      if (card) {
-        card.style.opacity = "0";
-        card.style.transform = "translateY(20px)";
-        setTimeout(() => {
-          card.remove();
-          checkEmptyInProgress();
-          // Thêm card xuống mục Hoàn tất
-          appendCompletedCard(itemTitle, photoUrl);
-        }, 300);
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      const customReason = customInp ? customInp.value.trim() : "";
+      if (reason === "other" && !customReason) {
+        if (typeof window.setFieldError === "function") {
+          window.setFieldError("cancel-custom-reason-input", "Vui lòng nhập chi tiết lý do hủy.");
+        } else {
+          showToast("Vui lòng nhập chi tiết lý do hủy.", "warning");
+        }
+        if (customInp) customInp.focus();
+        return;
       }
-      showToast("Xác nhận thành công! Hai bên đã hoàn tất trao trả trên hệ thống.", "success");
-    }
 
-    function checkEmptyInProgress() {
-      const container = document.getElementById("in-progress-container");
-      if (container && container.children.length === 0) {
-        container.innerHTML = '<div class="col-span-3 p-6 text-center text-xs text-[#777771] bg-white rounded-xl border border-stone-200">Hiện không có món đồ nào đang trong quá trình trao trả.</div>';
+      const selectedLabel = reasonSelectEl && reasonSelectEl.selectedIndex >= 0
+        ? reasonSelectEl.options[reasonSelectEl.selectedIndex].text.trim()
+        : reason;
+      const finalReason = reason === "other" ? customReason : (selectedLabel || reason);
+
+      const bnId = modal ? (modal.dataset.bnId || "") : "";
+      const ndId = typeof window.getCurrentUserId === "function" ? window.getCurrentUserId() : "";
+      if (!bnId || !ndId) {
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Thiếu thông tin",
+            message: "Không xác định được tài khoản hoặc bài đăng cần hủy trao trả.",
+            type: "error"
+          });
+        } else {
+          showToast("Không xác định được bài đăng cần hủy trao trả.", "error");
+        }
+        return;
       }
-    }
 
-    function appendCompletedCard(title, photo) {
-      const completedSection = document.querySelector(".grid.grid-cols-1.md\\:grid-cols-2.lg\\:grid-cols-3.gap-6.py-2:last-of-type");
-      if (!completedSection) return;
-      const uniqueId = "notif-thanks-" + Date.now();
-      const art = document.createElement("article");
-      art.className = "relative bg-white dark:bg-[#18191c] rounded-2xl border border-[#E6E4DE] dark:border-stone-800 shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-visible flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out cursor-default animate-in fade-in zoom-in-95 completed-item-card";
-      art.innerHTML = `
-        <div>
-          <div class="relative h-32 w-full overflow-hidden rounded-t-2xl bg-stone-800">
-            <img class="w-full h-full object-cover" alt="${title}" src="${photo || 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80'}" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-            <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded text-xs font-medium bg-white text-[#1f3227]">
-              Khu II • Tòa C1
-            </span>
-          </div>
-          <div class="absolute top-3 right-3 w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-md">
-            <span class="material-symbols-outlined text-[16px] font-bold">check</span>
-          </div>
-          <div class="px-5 pb-4">
-            <div class="w-12 h-12 rounded-full border-2 border-white dark:border-stone-800 bg-emerald-50 dark:bg-stone-800 shadow-sm -mt-6 ml-1 z-10 flex items-center justify-center text-emerald-700 dark:text-emerald-400 relative">
-              <span class="material-symbols-outlined text-xl">verified</span>
-            </div>
-            <div class="mt-3">
-              <h2 class="text-base font-bold text-[#1b1c1c] dark:text-white">${title}</h2>
-              <p class="mt-1 text-sm font-medium text-emerald-700 flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-sm">verified</span>
-                Đã hoàn tất trao trả thành công
-              </p>
-              <p class="mt-1 text-xs text-[#777771]">Vừa xong</p>
-            </div>
-          </div>
-        </div>
+      const confirmBtn = modal ? modal.querySelector('button[onclick="executeCancelHandover()"]') : null;
+      if (confirmBtn) confirmBtn.disabled = true;
 
-        <!-- Khối Giao diện Gửi Lời Cảm Ơn -->
-        <div id="thank-section-${uniqueId}" class="border-t border-[#E6E4DE] dark:border-stone-800 p-4 bg-[#fcfbfa] dark:bg-stone-900/40" onclick="event.stopPropagation()">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-[#1f3227] dark:text-emerald-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px] text-rose-500 fill">favorite</span>
-              <span>Gửi lời cảm ơn đến người nhặt:</span>
-            </span>
-          </div>
-          
-          <div class="space-y-2">
-            <!-- Dropdown chọn nhanh câu chúc mẫu -->
-            <select data-searchable="false" onchange="handleSelectPredefinedThanks(this, 'thank-input-${uniqueId}')" class="w-full px-3 py-1.5 text-xs rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]">
-              <option value="">-- Chọn nhanh lời cảm ơn mẫu --</option>
-              <option value="Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình! Chúc bạn luôn may mắn và học tốt!">Cảm ơn bạn rất nhiều vì đã nhặt được và trao trả lại cho mình!</option>
-              <option value="Biết ơn tấm lòng tốt của bạn thật nhiều! Mình rất vui vì đã nhận lại được món đồ.">Biết ơn tấm lòng tốt của bạn thật nhiều!</option>
-              <option value="Cảm ơn bạn và hệ thống CTU Lost & Found đã kết nối trao trả thành công! Chúc bạn một ngày tốt lành!">Cảm ơn bạn và CTU Lost & Found đã hỗ trợ trao trả!</option>
-              <option value="Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn nhiều lắm!">Món đồ này có ý nghĩa rất lớn với mình, chân thành cảm ơn bạn!</option>
-            </select>
+      try {
+        const apiBase = typeof API_BASE !== "undefined" ? API_BASE : "http://localhost:3000";
+        const res = await fetch(`${apiBase}/api/verification-requests/cancel-handover`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bnId, ndId, reason: finalReason })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.success) {
+          if (typeof window.showAlertModal === "function") {
+            await window.showAlertModal({
+              title: "Không thể hủy trao trả",
+              message: result.message || "Đã xảy ra lỗi khi hủy trao trả.",
+              type: "error"
+            });
+          } else {
+            showToast(result.message || "Đã xảy ra lỗi khi hủy trao trả.", "error");
+          }
+          return;
+        }
 
-            <!-- Input nhập lời chúc tùy chỉnh và nút gửi -->
-            <div class="flex items-center gap-1.5">
-              <input type="text" id="thank-input-${uniqueId}" placeholder="Hoặc tự nhập lời cảm ơn tại đây..." class="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-xs bg-white dark:bg-stone-800 text-[#1b1c1c] dark:text-white outline-none focus:border-[#35483d]" onkeydown="if(event.key==='Enter') sendThankYou('thank-input-${uniqueId}', 'thank-section-${uniqueId}')">
-              <button type="button" onclick="sendThankYou('thank-input-${uniqueId}', 'thank-section-${uniqueId}')" class="px-3.5 py-2 rounded-lg bg-[#35483d] hover:bg-[#28372e] text-white text-xs font-bold transition-all flex items-center gap-1 shrink-0 cursor-pointer shadow-2xs">
-                <span class="material-symbols-outlined text-[15px]">send</span>
-                <span>Gửi</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="border-t border-[#E6E4DE] dark:border-stone-800"></div>
-          <div class="px-5 py-3 flex items-center justify-between text-[#777771] min-h-[48px]">
-            <span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded font-semibold">Đã nhận lại</span>
-          </div>
-        </div>
-      `;
-      completedSection.prepend(art);
-      if (typeof makeSearchableDropdown === "function") {
-        const sel = art.querySelector("select");
-        if (sel) makeSearchableDropdown(sel);
+        closeCancelHandoverModal();
+        showToast("Đã hủy trao trả bài đăng. Trạng thái đã được khôi phục về Đang tìm kiếm.", "warning");
+        if (typeof window.initNotificationsPage === "function") {
+          await window.initNotificationsPage();
+        }
+      } catch (err) {
+        console.error("[Cancel Handover Error]:", err);
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Lỗi kết nối",
+            message: "Không thể kết nối máy chủ để hủy trao trả. Vui lòng thử lại.",
+            type: "error"
+          });
+        } else {
+          showToast("Không thể kết nối máy chủ để hủy trao trả.", "error");
+        }
+      } finally {
+        if (confirmBtn) confirmBtn.disabled = false;
       }
     }
 
@@ -702,40 +421,123 @@
         const inp = document.getElementById(inputId);
         if (inp) {
           inp.value = selectEl.value;
+          if (typeof window.clearFieldError === "function") {
+            window.clearFieldError(inputId);
+          }
           inp.focus();
         }
       }
     }
 
-    function sendThankYou(inputId, sectionId) {
+    async function sendThankYou(inputId, sectionId) {
       const inp = document.getElementById(inputId);
       const sec = sectionId ? document.getElementById(sectionId) : (inp && inp.closest ? inp.closest('[id^="thank-section"]') : null);
+      if (typeof window.clearFieldError === "function") {
+        window.clearFieldError(inputId);
+      }
       const sel = sec ? sec.querySelector("select") : null;
-
       const thankText = (inp && inp.value.trim()) || (sel && sel.value.trim()) || "";
+
       if (!thankText) {
-        showToast("Vui lòng chọn câu chúc mẫu hoặc tự nhập lời cảm ơn!", "warning");
+        if (typeof window.setFieldError === "function" && inp) {
+          window.setFieldError(inputId, "Vui lòng chọn câu chúc mẫu hoặc nhập lời cảm ơn!");
+        } else {
+          showToast("Vui lòng chọn câu chúc mẫu hoặc tự nhập lời cảm ơn!", "warning");
+        }
+        if (inp) inp.focus();
         return;
       }
-      if (sec) {
-        sec.innerHTML = `
-          <div class="py-2.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300 animate-in fade-in">
-            <span class="flex items-center gap-1.5 font-medium">
-              <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
-              <span>Đã gửi lời cảm ơn ấm áp đến bạn nhặt được đồ! ❤️</span>
-            </span>
-            <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">Vừa xong</span>
-          </div>
-        `;
+
+      const bnId = (sec && sec.dataset.bnId) || (inp && inp.dataset.bnId) || "";
+      const ndId = typeof window.getCurrentUserId === "function" ? window.getCurrentUserId() : "";
+      if (!bnId || !ndId) {
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Không thể gửi lời cảm ơn",
+            message: "Vui lòng đăng nhập đúng tài khoản chủ nhân món đồ để gửi lời cảm ơn.",
+            type: "warning"
+          });
+        } else {
+          showToast("Không thể gửi lời cảm ơn.", "warning");
+        }
+        return;
       }
-      showToast("Đã gửi lời cảm ơn ấm áp đến bạn nhặt được đồ!", "success");
+
+      const sendBtn = sec ? sec.querySelector('button[type="button"]') : null;
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        const apiBase = typeof API_BASE !== "undefined" ? API_BASE : "http://localhost:3000";
+        const res = await fetch(`${apiBase}/api/verification-requests/thank-you`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ bnId, ndId, message: thankText })
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok || !result.success) {
+          if (typeof window.showAlertModal === "function") {
+            await window.showAlertModal({
+              title: "Không thể gửi lời cảm ơn",
+              message: result.message || "Đã xảy ra lỗi khi gửi lời cảm ơn.",
+              type: "error"
+            });
+          } else {
+            showToast(result.message || "Không thể gửi lời cảm ơn.", "error");
+          }
+          if (sendBtn) sendBtn.disabled = false;
+          return;
+        }
+
+        if (sec) {
+          sec.innerHTML = "";
+          const wrap = document.createElement("div");
+          wrap.className = "py-2.5 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1 text-xs text-emerald-800 dark:text-emerald-300 animate-in fade-in";
+
+          const topRow = document.createElement("div");
+          topRow.className = "flex items-center justify-between gap-2";
+
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "flex items-center gap-1.5 font-medium";
+          labelSpan.innerHTML = '<span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span><span>Đã gửi lời cảm ơn ấm áp đến bạn nhặt được đồ! ❤️</span>';
+
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "text-[11px] text-emerald-600 dark:text-emerald-400 font-mono shrink-0";
+          timeSpan.textContent = "Vừa xong";
+
+          topRow.appendChild(labelSpan);
+          topRow.appendChild(timeSpan);
+
+          const quoteP = document.createElement("p");
+          quoteP.className = "text-[11px] italic text-stone-700 dark:text-stone-300 pl-6";
+          quoteP.textContent = `"${thankText}"`;
+
+          wrap.appendChild(topRow);
+          wrap.appendChild(quoteP);
+          sec.appendChild(wrap);
+        }
+        showToast("Đã gửi lời cảm ơn ấm áp đến bạn nhặt được đồ!", "success");
+      } catch (err) {
+        console.error("[Send Thank You Error]:", err);
+        if (typeof window.showAlertModal === "function") {
+          await window.showAlertModal({
+            title: "Lỗi kết nối",
+            message: "Không thể kết nối máy chủ để gửi lời cảm ơn.",
+            type: "error"
+          });
+        } else {
+          showToast("Không thể kết nối máy chủ.", "error");
+        }
+        if (sendBtn) sendBtn.disabled = false;
+      }
     }
 
     function showToast(msg, type = "success") {
       const toast = document.createElement("div");
       toast.className = "fixed bottom-20 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center gap-2 " +
         (type === "success" ? "bg-emerald-800 text-white border-emerald-700" : type === "warning" ? "bg-amber-800 text-white border-amber-700" : "bg-rose-800 text-white border-rose-700");
-      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">' + (type === "success" ? "check_circle" : "info") + '</span><span>' + msg + '</span>';
+      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">' + (type === "success" ? "check_circle" : "info") + '</span><span></span>';
+      const textSpan = toast.querySelector("span:last-child");
+      if (textSpan) textSpan.textContent = String(msg || "");
       document.body.appendChild(toast);
       setTimeout(() => {
         toast.style.transition = "opacity 0.3s ease";
@@ -743,6 +545,41 @@
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const customInp = document.getElementById("cancel-custom-reason-input");
+      if (customInp) {
+        customInp.addEventListener("input", () => {
+          if (typeof window.clearFieldError === "function") {
+            window.clearFieldError("cancel-custom-reason-input");
+          }
+        });
+      }
+      const completedContainer = document.getElementById("completed-items-container");
+      if (completedContainer) {
+        completedContainer.addEventListener("input", (e) => {
+          const inp = e.target.closest('input[id^="thank-input-"]');
+          if (inp && typeof window.clearFieldError === "function") {
+            window.clearFieldError(inp.id);
+          }
+        });
+      }
+      const modal = document.getElementById("modal-cancel-handover");
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeCancelHandoverModal();
+        });
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const modal = document.getElementById("modal-cancel-handover");
+        if (modal && !modal.classList.contains("hidden")) {
+          closeCancelHandoverModal();
+        }
+      }
+    });
   </script>
 
 </body>

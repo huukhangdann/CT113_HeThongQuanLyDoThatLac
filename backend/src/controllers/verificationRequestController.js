@@ -60,7 +60,7 @@ exports.getRequestsByFoundItemController = (req, res) => {
 };
 
 /**
- * Lấy tổng hợp các bài đăng và yêu cầu của người dùng theo 4 phân đoạn
+ * Lấy tổng hợp các bài đăng và yêu cầu của người dùng theo 4 phân đoạn + phía người nhận
  * GET /api/verification-requests/overview?ndId=...
  */
 exports.getOwnerRequestsOverviewController = (req, res) => {
@@ -85,7 +85,7 @@ exports.getOwnerRequestsOverviewController = (req, res) => {
 exports.acceptVerificationRequestController = (req, res) => {
     try {
         const db = getDbOrThrow(req);
-        const { ycId, bnId } = req.body;
+        const { ycId, bnId, ndId } = req.body || {};
         if (!ycId || !bnId) {
             return res.status(400).json({
                 success: false,
@@ -93,7 +93,7 @@ exports.acceptVerificationRequestController = (req, res) => {
             });
         }
 
-        const result = verificationRequestService.acceptVerificationRequest(db, ycId, bnId);
+        const result = verificationRequestService.acceptVerificationRequest(db, ycId, bnId, ndId || null);
 
         return res.status(200).json({
             success: true,
@@ -106,21 +106,21 @@ exports.acceptVerificationRequestController = (req, res) => {
 };
 
 /**
- * Xác nhận hoàn tất trao trả ngoài đời thực -> chuyển bài đăng sang "Đã trao trả" (TT_04)
+ * Xác nhận hoàn tất trao trả ngoài đời thực (2 chiều: người nhặt & người nhận đều phải xác nhận)
  * POST /api/verification-requests/confirm-handover
  */
 exports.confirmHandoverController = (req, res) => {
     try {
         const db = getDbOrThrow(req);
-        const { bnId } = req.body;
-        if (!bnId) {
+        const { bnId, ndId } = req.body || {};
+        if (!bnId || !ndId) {
             return res.status(400).json({
                 success: false,
-                message: 'Thiếu mã bài đăng bnId để xác nhận hoàn tất trao trả.'
+                message: 'Thiếu mã bài đăng (bnId) hoặc mã người dùng (ndId) để xác nhận trao trả.'
             });
         }
 
-        const result = verificationRequestService.confirmHandover(db, bnId);
+        const result = verificationRequestService.confirmHandover(db, bnId, ndId);
 
         return res.status(200).json({
             success: true,
@@ -151,10 +151,14 @@ exports.getLostItemMatchesController = (req, res) => {
     }
 };
 
+/**
+ * Hủy trao trả -> Khôi phục về "Sinh viên đang giữ" / "PCTSV đang giữ"
+ * POST /api/verification-requests/cancel-handover
+ */
 exports.cancelHandoverController = (req, res) => {
     try {
         const db = getDbOrThrow(req);
-        const { bnId, reason } = req.body;
+        const { bnId, ndId, reason } = req.body || {};
         if (!bnId) {
             return res.status(400).json({
                 success: false,
@@ -162,7 +166,7 @@ exports.cancelHandoverController = (req, res) => {
             });
         }
 
-        const result = verificationRequestService.cancelHandover(db, bnId, reason);
+        const result = verificationRequestService.cancelHandover(db, bnId, ndId || null, reason);
 
         return res.status(200).json({
             success: true,
@@ -171,5 +175,32 @@ exports.cancelHandoverController = (req, res) => {
         });
     } catch (error) {
         return sendError(res, error, 'Lỗi server khi hủy trao trả!');
+    }
+};
+
+/**
+ * Gửi lời cảm ơn đến người nhặt đồ sau khi hoàn tất trao trả (TT_04)
+ * POST /api/verification-requests/thank-you
+ */
+exports.sendThankYouController = (req, res) => {
+    try {
+        const db = getDbOrThrow(req);
+        const { bnId, ndId, message } = req.body || {};
+        if (!bnId || !ndId || !String(message || '').trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'Vui lòng cung cấp đầy đủ mã bài đăng, người dùng và nội dung lời cảm ơn.'
+            });
+        }
+
+        const result = verificationRequestService.sendThankYou(db, bnId, ndId, message);
+
+        return res.status(200).json({
+            success: true,
+            message: result.message,
+            data: result
+        });
+    } catch (error) {
+        return sendError(res, error, 'Lỗi server khi gửi lời cảm ơn!');
     }
 };

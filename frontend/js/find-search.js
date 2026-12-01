@@ -23,7 +23,26 @@
     empty: document.getElementById("view-empty"),
     apiError: document.getElementById("search-api-error"),
     inputError: document.getElementById("input-error-msg"),
-    inputErrorText: document.getElementById("error-text")
+    inputErrorText: document.getElementById("error-text"),
+    dateRangeError: document.getElementById("date-range-error"),
+    clearSearchBtn: document.getElementById("btn-clear-search-text")
+  };
+
+  const getActiveUserId = () => {
+    try {
+      if (localStorage.getItem("ctu_user_logged_in") === "false") return "";
+    } catch {
+      // ignore storage errors
+    }
+    return typeof window.getCurrentUserId === "function" ? window.getCurrentUserId() : "";
+  };
+
+  const isVisibleFoundItem = (item, currentUserId) => {
+    if (!item || typeof item !== "object") return false;
+    const ownerId = String(item.ownerId || item.ND_id || item.ndId || "").trim();
+    if (currentUserId && ownerId && ownerId === currentUserId) return false;
+    if (item.statusId && !["TT_01", "TT_02"].includes(item.statusId)) return false;
+    return true;
   };
 
   const escapeHtml = value => String(value || "").replace(/[&<>"']/g, character => ({
@@ -101,11 +120,53 @@
     return article;
   };
 
+  const INVALID_BORDER_CLASSES = ["border-rose-500", "ring-2", "ring-rose-500/20", "ctu-field-invalid"];
+
   const setInputError = message => {
+    if (elements.searchInput && typeof window.setFieldError === "function") {
+      if (message) {
+        window.setFieldError(elements.searchInput, message);
+      } else {
+        window.clearFieldError?.(elements.searchInput);
+      }
+      if (elements.inputError) {
+        elements.inputError.classList.add("hidden");
+        elements.inputError.classList.remove("flex");
+      }
+      return;
+    }
     if (!elements.inputError || !elements.inputErrorText) return;
     elements.inputErrorText.textContent = message;
     elements.inputError.classList.toggle("hidden", !message);
     elements.inputError.classList.toggle("flex", Boolean(message));
+  };
+
+  const setDateRangeError = (message, { fromInvalid = true, toInvalid = true } = {}) => {
+    const toggleInvalid = (el, active) => {
+      if (!el) return;
+      INVALID_BORDER_CLASSES.forEach(cls => el.classList.toggle(cls, active));
+      if (active) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+    };
+
+    if (!message) {
+      toggleInvalid(elements.dateFrom, false);
+      toggleInvalid(elements.dateTo, false);
+      if (elements.dateRangeError) {
+        elements.dateRangeError.textContent = "";
+        elements.dateRangeError.classList.add("hidden");
+      }
+      return;
+    }
+
+    toggleInvalid(elements.dateFrom, Boolean(fromInvalid));
+    toggleInvalid(elements.dateTo, Boolean(toInvalid));
+    if (elements.dateRangeError) {
+      elements.dateRangeError.textContent = message;
+      elements.dateRangeError.classList.remove("hidden");
+    } else {
+      setInputError(message);
+    }
   };
 
   const setLoading = isLoading => {
@@ -115,13 +176,32 @@
   };
 
   const updateDateRangeVisibility = () => {
-    elements.dateRange?.classList.toggle("hidden", elements.time?.value !== "custom");
+    const isCustom = elements.time?.value === "custom";
+    elements.dateRange?.classList.toggle("hidden", !isCustom);
+    if (!isCustom) {
+      setDateRangeError("");
+    }
+  };
+
+  const createValidationError = (field, message, extra = {}) => {
+    const error = new Error(message);
+    error.field = field;
+    Object.assign(error, extra);
+    return error;
   };
 
   const collectFilters = () => {
     const params = new URLSearchParams();
-    const keyword = elements.searchInput?.value.trim();
+    const keyword = elements.searchInput?.value.trim() || "";
+    if (keyword.length > 120) {
+      throw createValidationError("search", "Từ khóa tìm kiếm tối đa 120 ký tự.");
+    }
     if (keyword) params.set("keyword", keyword);
+
+    const currentUserId = getActiveUserId();
+    if (currentUserId) {
+      params.set("excludeNdId", currentUserId);
+    }
 
     const category = elements.category?.value || "all";
     if (category !== "all") params.set("category", category);
@@ -132,9 +212,17 @@
       const from = elements.dateFrom?.value || "";
       const to = elements.dateTo?.value || "";
       if (!from || !to) {
-        throw new Error("Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.");
+        throw createValidationError("dateRange", "Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.", {
+          fromInvalid: !from,
+          toInvalid: !to
+        });
       }
-      if (from > to) throw new Error("Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.");
+      if (from > to) {
+        throw createValidationError("dateRange", "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.", {
+          fromInvalid: true,
+          toInvalid: true
+        });
+      }
       params.set("from", from);
       params.set("to", to);
     }
@@ -189,10 +277,16 @@
 
   const renderResults = result => {
     if (!elements.grid) return;
-    elements.grid.replaceChildren(...result.items.map(renderCard));
-    elements.count.innerHTML = `Hiển thị <strong>${result.total ? (result.page - 1) * result.pageSize + 1 : 0} - ${Math.min(result.page * result.pageSize, result.total)}</strong> trong số <strong>${result.total}</strong> kết quả tìm kiếm`;
+    const currentUserId = getActiveUserId();
+    const rawItems = Array.isArray(result.items) ? result.items : [];
+    const safeItems = rawItems.filter(item => isVisibleFoundItem(item, currentUserId));
+    const filteredDiff = rawItems.length - safeItems.length;
+    const safeTotal = Math.max(0, Number(result.total ?? safeItems.length) - filteredDiff);
 
-    if (result.total === 0) {
+    elements.grid.replaceChildren(...safeItems.map(renderCard));
+    elements.count.innerHTML = `Hiển thị <strong>${safeTotal ? (result.page - 1) * result.pageSize + 1 : 0} - ${Math.min(result.page * result.pageSize, safeTotal)}</strong> trong số <strong>${safeTotal}</strong> kết quả tìm kiếm`;
+
+    if (safeTotal === 0 || safeItems.length === 0) {
       elements.results.classList.add("hidden");
       elements.empty?.classList.remove("hidden");
       return;
@@ -253,11 +347,19 @@
   window.performFoundSearch = () => {
     updateDateRangeVisibility();
     setInputError("");
+    setDateRangeError("");
     try {
       collectFilters();
       loadResults(1);
     } catch (error) {
-      setInputError(error.message);
+      if (error.field === "dateRange") {
+        setDateRangeError(error.message, {
+          fromInvalid: error.fromInvalid !== false,
+          toInvalid: error.toInvalid !== false
+        });
+      } else {
+        setInputError(error.message);
+      }
     }
   };
   window.handleSearch = event => {
@@ -265,14 +367,19 @@
     window.performFoundSearch();
   };
 
-  elements.sort?.addEventListener("change", () => loadResults(1));
+  elements.sort?.addEventListener("change", () => window.performFoundSearch());
   elements.time?.addEventListener("change", updateDateRangeVisibility);
   elements.dateFrom?.addEventListener("change", () => {
     if (elements.dateTo) elements.dateTo.min = elements.dateFrom.value;
+    setDateRangeError("");
   });
+  elements.dateFrom?.addEventListener("input", () => setDateRangeError(""));
   elements.dateTo?.addEventListener("change", () => {
     if (elements.dateFrom) elements.dateFrom.max = elements.dateTo.value;
+    setDateRangeError("");
   });
+  elements.dateTo?.addEventListener("input", () => setDateRangeError(""));
+  elements.clearSearchBtn?.addEventListener("click", () => setInputError(""));
   updateDateRangeVisibility();
   loadResults(1);
 })();

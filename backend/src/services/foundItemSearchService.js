@@ -1,3 +1,5 @@
+const { findUserById } = require('../utils/dbHelpers');
+
 const CATEGORY_GROUPS = {
     'the-sv': ['THE', 'CCCD', 'GPLX', 'ATM', 'BHXH', 'VE'],
     vi: ['VI', 'LD_01'],
@@ -7,6 +9,7 @@ const CATEGORY_GROUPS = {
 };
 const LEGACY_CATEGORY_LABELS = { LD_01: 'Ví tiền' };
 const CATEGORY_FILTERS = [...Object.keys(CATEGORY_GROUPS), 'khac'];
+const ACTIVE_STATUS_IDS = new Set(['TT_01', 'TT_02']);
 const MAX_PAGE_SIZE = 50;
 
 const createError = (message, statusCode = 400) => {
@@ -38,6 +41,13 @@ const findRecord = (records, id, idField) => {
     return table[id] || Object.values(table).find(
         record => normalizeId(record[idField]) === normalizeId(id)
     ) || null;
+};
+
+const resolveCanonicalUserId = (db, rawUserId) => {
+    const clean = String(rawUserId || '').trim();
+    if (!clean) return '';
+    const user = findUserById(db, clean);
+    return String(user?.ND_id || clean).trim();
 };
 
 const getLocation = (db, locationId) => {
@@ -74,7 +84,7 @@ const buildFoundItem = (db, record) => {
         .map(imageRecord => String(imageRecord.HA_URL || ''))
         .filter(Boolean);
     const imageUrls = [...new Set(relatedImages)];
-    const poster = findRecord(db.NguoiDung, record.ND_id, 'ND_id');
+    const poster = findUserById(db, record.ND_id);
     const colorValues = [
         record.BN_MauChuDao,
         record.BN_MauPhu1,
@@ -84,6 +94,7 @@ const buildFoundItem = (db, record) => {
 
     return {
         id: String(record.BN_id || ''),
+        ownerId: String(record.ND_id || ''),
         title: String(record.BN_TieuDe || ''),
         description: String(record.BN_MoTa || ''),
         foundAt: Number(record.BN_ThoiGianNhat) || 0,
@@ -182,7 +193,7 @@ const validateDatabase = db => {
     }
 };
 
-const filterRecords = (db, query, now = Date.now()) => {
+const filterRecords = (db, query, now = Date.now(), options = {}) => {
     validateDatabase(db);
     const keyword = queryString(query, 'keyword');
     if (keyword.length > 120) throw createError('Từ khóa không được dài quá 120 ký tự.');
@@ -196,9 +207,20 @@ const filterRecords = (db, query, now = Date.now()) => {
     const buildingId = normalizeBuildingId(queryString(query, 'building'));
     const floorId = normalizeId(queryString(query, 'floor'));
     const roomId = normalizeId(queryString(query, 'room'));
+    const rawExcludeNdId = queryString(query, 'excludeNdId') || queryString(query, 'viewerNdId');
+    const canonicalExcludeId = resolveCanonicalUserId(db, rawExcludeNdId);
 
     const items = Object.values(db.BaoNhat).map(record => buildFoundItem(db, record));
     return items.filter(item => {
+        if (!options.includeAllStatuses && !ACTIVE_STATUS_IDS.has(normalizeId(item.statusId))) {
+            return false;
+        }
+        if (rawExcludeNdId) {
+            const canonicalItemOwner = resolveCanonicalUserId(db, item.ownerId);
+            if (item.ownerId === rawExcludeNdId || canonicalItemOwner === canonicalExcludeId) {
+                return false;
+            }
+        }
         if (!matchesCategory(item.categoryId, selectedCategory, db)) return false;
         if (dateRange && (item.foundAt < dateRange.from || item.foundAt >= dateRange.to)) return false;
         if (buildingId && item.buildingId !== buildingId) return false;
@@ -221,8 +243,8 @@ const filterRecords = (db, query, now = Date.now()) => {
     });
 };
 
-exports.searchFoundItems = (db, query = {}, now = Date.now()) => {
-    const results = filterRecords(db, query, now);
+exports.searchFoundItems = (db, query = {}, now = Date.now(), options = {}) => {
+    const results = filterRecords(db, query, now, options);
     const sort = queryString(query, 'sort', 'newest');
     if (!['newest', 'oldest'].includes(sort)) {
         throw createError('Cách sắp xếp không hợp lệ.');
@@ -254,10 +276,23 @@ exports.searchFoundItems = (db, query = {}, now = Date.now()) => {
     };
 };
 
-exports.getFoundItemById = (db, itemId) => {
+exports.getFoundItemById = (db, itemId, viewerNdId = '') => {
     validateDatabase(db);
     const record = Object.values(db.BaoNhat).find(
         item => String(item.BN_id || '') === String(itemId)
     );
-    return record ? buildFoundItem(db, record) : null;
+    if (!record) return null;
+
+    const item = buildFoundItem(db, record);
+    const rawViewer = String(viewerNdId || '').trim();
+    const canonicalViewer = resolveCanonicalUserId(db, rawViewer);
+    const canonicalOwner = resolveCanonicalUserId(db, item.ownerId);
+    const isOwnPost = Boolean(
+        rawViewer && (item.ownerId === rawViewer || (canonicalViewer && canonicalOwner === canonicalViewer))
+    );
+
+    return {
+        ...item,
+        isOwnPost
+    };
 };

@@ -1,8 +1,25 @@
-const path = require('path');
 const { saveRecord } = require('../../database/engine/write');
 const { FeatureScoreVector } = require('../utils/featureScoreVector');
 const { getLostLocation } = require('../utils/lostItemLocation');
 const { LostAndFoundNeuralMatcher } = require('../utils/Matrix');
+const { getRecordsDir, createError, findUserById } = require('../utils/dbHelpers');
+
+const ACTIVE_FOUND_STATUSES = new Set(['TT_01', 'TT_02']);
+
+const isActiveFoundItem = foundItem => ACTIVE_FOUND_STATUSES.has(
+    String(foundItem?.TT_id || 'TT_01').trim().toUpperCase()
+);
+
+const isActiveLostItem = lossItem => Boolean(
+    lossItem
+    && !lossItem.BM_TimThay
+    && String(lossItem.BM_AdminStatus || '') !== 'hidden'
+    && String(lossItem.BM_AdminStatus || '') !== 'returned'
+);
+
+const hasExistingMatchPair = (db, bmId, bnId) => Object.values(db?.TuongThich || {}).some(
+    tc => String(tc.BM_id || '') === String(bmId) && String(tc.BN_id || '') === String(bnId)
+);
 
 const getLossDescription = lossItem => {
     const description = String(lossItem.BM_MoTa || '');
@@ -37,52 +54,83 @@ const scoreFoundAndLostItems = (db, foundItem, lossItem) => {
     return matcher.predict(...vector);
 };
 
-const computeAndSaveMatches = (db, foundItem, dataFolderPath) => {
-    if (!db || !db.BaoMat) return [];
+const saveMatchRecords = (db, recordsDir, pairs) => {
+    const saved = [];
+    pairs.forEach((item, index) => {
+        if (hasExistingMatchPair(db, item.bmId, item.bnId)) return;
+        const tcId = `TC_${Date.now()}_${index + 1}_${Math.random().toString(36).slice(2, 6)}`;
+        const tcPayload = {
+            TC_id: tcId,
+            BM_id: item.bmId,
+            BN_id: item.bnId,
+            DoTuongThich: Number(item.score.toFixed(4)),
+            ThoiGianTao: Date.now()
+        };
+        if (!saveRecord(recordsDir, 'TuongThich', tcId, tcPayload, db)) {
+            throw createError('Không thể lưu kết quả ghép nối.', 500);
+        }
+        saved.push(item);
+    });
+    return saved;
+};
+
+const computeAndSaveMatches = (db, foundItem, dataFolderPath = null) => {
+    if (!db || !db.BaoMat || !foundItem || !isActiveFoundItem(foundItem)) return [];
+    const recordsDir = dataFolderPath || getRecordsDir(db);
+    const foundOwnerId = String(foundItem.ND_id || '').trim();
     const lossItems = Object.values(db.BaoMat).filter(item =>
-        !item.BM_TimThay
+        isActiveLostItem(item)
         && String(item.LD_id || '').trim().toUpperCase() === String(foundItem.LD_id || '').trim().toUpperCase()
+        && (!foundOwnerId || String(item.ND_id || '').trim() !== foundOwnerId)
     );
     if (!lossItems.length) return [];
 
     const matches = [];
-
     lossItems.forEach(lossItem => {
         const score = scoreFoundAndLostItems(db, foundItem, lossItem);
-
         if (score >= 0.90) {
-            matches.push({ lossItem, score });
+            matches.push({ lossItem, bmId: lossItem.BM_id, bnId: foundItem.BN_id, score });
         }
     });
 
     matches.sort((a, b) => b.score - a.score);
     const top5 = matches.slice(0, 5);
+    const saved = saveMatchRecords(db, recordsDir, top5);
 
-    top5.forEach((item, index) => {
-        const tcId = `TC_${Date.now()}_${index + 1}_${Math.random().toString(36).slice(2, 6)}`;
-        const tcPayload = {
-            TC_id: tcId,
-            BM_id: item.lossItem.BM_id,
-            BN_id: foundItem.BN_id,
-            DoTuongThich: Number(item.score.toFixed(4)),
-            ThoiGianTao: Date.now()
-        };
-        if (!saveRecord(dataFolderPath, 'TuongThich', tcId, tcPayload, db)) {
-            throw createError('Không thể lưu kết quả ghép nối.', 500);
+    console.log(`[Neural Matcher] Đã ghép nối bài nhặt [${foundItem.BN_id}] với ${saved.length} bài mất có độ tương thích >= 0.90!`);
+    return saved;
+};
+
+const computeAndSaveMatchesForLostItem = (db, lossItem, dataFolderPath = null) => {
+    if (!db || !db.BaoNhat || !lossItem || !isActiveLostItem(lossItem)) return [];
+    const recordsDir = dataFolderPath || getRecordsDir(db);
+    const lossOwnerId = String(lossItem.ND_id || '').trim();
+    const foundItems = Object.values(db.BaoNhat).filter(foundItem =>
+        isActiveFoundItem(foundItem)
+        && String(foundItem.LD_id || '').trim().toUpperCase() === String(lossItem.LD_id || '').trim().toUpperCase()
+        && (!lossOwnerId || String(foundItem.ND_id || '').trim() !== lossOwnerId)
+    );
+    if (!foundItems.length) return [];
+
+    const matches = [];
+    foundItems.forEach(foundItem => {
+        const score = scoreFoundAndLostItems(db, foundItem, lossItem);
+        if (score >= 0.90) {
+            matches.push({ foundItem, bmId: lossItem.BM_id, bnId: foundItem.BN_id, score });
         }
     });
 
-    console.log(`[Neural Matcher] Đã ghép nối bài nhặt [${foundItem.BN_id}] với ${top5.length} bài mất có độ tương thích >= 0.90!`);
-    return top5;
+    matches.sort((a, b) => b.score - a.score);
+    const top5 = matches.slice(0, 5);
+    const saved = saveMatchRecords(db, recordsDir, top5);
+
+    console.log(`[Neural Matcher] Đã ghép nối bài mất [${lossItem.BM_id}] với ${saved.length} bài nhặt có độ tương thích >= 0.90!`);
+    return saved;
 };
 
 exports.scoreFoundAndLostItems = scoreFoundAndLostItems;
-
-const createError = (message, statusCode = 400) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    return error;
-};
+exports.computeAndSaveMatches = computeAndSaveMatches;
+exports.computeAndSaveMatchesForLostItem = computeAndSaveMatchesForLostItem;
 
 const readPayload = reqBody => {
     if (typeof reqBody.data !== 'string') return reqBody;
@@ -105,7 +153,7 @@ const saveOrThrow = (dataFolderPath, tableName, recordId, payload, db) => {
 };
 
 exports.createFoundItemRecord = (db, reqBody, reqFiles, options = {}) => {
-    const dataFolderPath = path.join(__dirname, '../../database/records');
+    const dataFolderPath = getRecordsDir(db);
     const payload = readPayload(reqBody || {});
 
     const title = String(payload.tieuDe || '').trim();
@@ -147,9 +195,7 @@ exports.createFoundItemRecord = (db, reqBody, reqFiles, options = {}) => {
         throw createError(`Bài đăng cần từ 1 đến ${maxImages} hình ảnh.`);
     }
 
-    const user = Object.values(db.NguoiDung || {}).find(
-        record => String(record.ND_id || '') === ndId
-    );
+    const user = findUserById(db, ndId);
     if (!user) throw createError('Mã người dùng không tồn tại trong hệ thống.');
 
     const category = Object.values(db.LoaiDo || {}).find(
@@ -257,9 +303,9 @@ exports.createFoundItemRecord = (db, reqBody, reqFiles, options = {}) => {
         BN_SDTLienHe: contactPhone,
         BN_NoiLuuGiu: custody,
         HA_id: imageIds[0],
-        ND_id: ndId,
+        ND_id: user.ND_id || ndId,
         DD_id: ddId,
-        LD_id: ldId,
+        LD_id: category.LD_id,
         TT_id: statusId
     };
 
@@ -279,13 +325,26 @@ exports.createFoundItemRecord = (db, reqBody, reqFiles, options = {}) => {
 exports.backfillMissingMatches = db => {
     if (!db || !db.BaoNhat || !db.BaoMat) return 0;
 
-    const dataFolderPath = path.join(__dirname, '../../database/records');
+    const dataFolderPath = getRecordsDir(db);
     let newMatchesCount = 0;
     Object.values(db.BaoNhat).forEach(foundItem => {
-        const alreadyScored = Object.values(db.TuongThich || {}).some(
+        if (!isActiveFoundItem(foundItem)) return;
+
+        const existingMatches = Object.values(db.TuongThich || {}).filter(
             match => match.BN_id === foundItem.BN_id
         );
-        if (!alreadyScored) {
+        const latestMatchTime = existingMatches.reduce(
+            (max, match) => Math.max(max, Number(match.ThoiGianTao || 0)),
+            0
+        );
+        const hasNewerLostCandidate = Object.values(db.BaoMat).some(lossItem =>
+            isActiveLostItem(lossItem)
+            && String(lossItem.LD_id || '').trim().toUpperCase() === String(foundItem.LD_id || '').trim().toUpperCase()
+            && String(lossItem.ND_id || '').trim() !== String(foundItem.ND_id || '').trim()
+            && Number(lossItem.BM_ThoiGianDang || 0) > latestMatchTime
+        );
+
+        if (!existingMatches.length || hasNewerLostCandidate) {
             newMatchesCount += computeAndSaveMatches(db, foundItem, dataFolderPath).length;
         }
     });
